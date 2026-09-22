@@ -1,114 +1,36 @@
-const COCKTAILS = [
-  {
-    id: "negroni",
-    name: "内格罗尼",
-    en: "Negroni",
-    category: "classic",
-    tag: "苦甜平衡 · 开胃",
-    price: 88,
-    abv: "24%",
-    base: "金酒 / 金巴利 / 甜味美思",
-    desc: "1919 年诞生于佛罗伦萨。等比三味，苦甜对峙，橙皮点睛。餐前一杯，唤醒味蕾。",
-    img: "assets/cocktails/negroni.jpg",
-  },
-  {
-    id: "old-fashioned",
-    name: "古典",
-    en: "Old Fashioned",
-    category: "classic",
-    tag: "威士忌经典 · 醇厚",
-    price: 88,
-    abv: "32%",
-    base: "波本 / 糖 / 苦精",
-    desc: "鸡尾酒的原型。方糖化开，苦精入酒，大块透明冰缓释。橙皮油脂香收尾。",
-    img: "assets/cocktails/old-fashioned.jpg",
-  },
-  {
-    id: "margarita",
-    name: "玛格丽特",
-    en: "Margarita",
-    category: "fresh",
-    tag: "酸爽盐边 · 清冽",
-    price: 78,
-    abv: "18%",
-    base: "龙舌兰 / 橙酒 / 青柠",
-    desc: "盐边托住酸度，龙舌兰的草本与青柠的锋利对撞。夏日与夜色皆宜。",
-    img: "assets/cocktails/margarita.jpg",
-  },
-  {
-    id: "espresso-martini",
-    name: "浓缩咖啡马天尼",
-    en: "Espresso Martini",
-    category: "coffee",
-    tag: "咖啡泡沫 · 提神",
-    price: 82,
-    abv: "16%",
-    base: "伏特加 / 咖啡利口酒 / 浓缩",
-    desc: "现萃浓缩摇出细密泡沫，三颗咖啡豆压住苦香。续摊前的第一杯，或最后一杯。",
-    img: "assets/cocktails/espresso-martini.jpg",
-  },
-  {
-    id: "aperol-spritz",
-    name: "阿佩罗橙光",
-    en: "Aperol Spritz",
-    category: "fresh",
-    tag: "气泡橙香 · 轻盈",
-    price: 78,
-    abv: "8%",
-    base: "阿佩罗 / 普罗塞克 / 苏打",
-    desc: "威尼斯黄昏的颜色。低度数、高气泡，橙片在杯口慢慢沉底。最易入口的开场。",
-    img: "assets/cocktails/aperol-spritz.jpg",
-  },
-  {
-    id: "whiskey-sour",
-    name: "威士忌酸",
-    en: "Whiskey Sour",
-    category: "bold",
-    tag: "绵密泡沫 · 酸甜",
-    price: 82,
-    abv: "20%",
-    base: "波本 / 青柠 / 糖 / 蛋白",
-    desc: "干摇出丝绒泡沫，酸甜托住波本的焦糖与香草。苦精在泡沫上点出星图。",
-    img: "assets/cocktails/whiskey-sour.jpg",
-  },
-  {
-    id: "mojito",
-    name: "莫吉托",
-    en: "Mojito",
-    category: "fresh",
-    tag: "薄荷青柠 · 清凉",
-    price: 68,
-    abv: "10%",
-    base: "白朗姆 / 青柠 / 薄荷 / 苏打",
-    desc: "薄荷轻捣不碾碎，青柠与糖在杯底化开，碎冰与苏打抬起香气。哈瓦那的风。",
-    img: "assets/cocktails/mojito.jpg",
-  },
-  {
-    id: "manhattan",
-    name: "曼哈顿",
-    en: "Manhattan",
-    category: "classic",
-    tag: "黑麦辛辣 · 深邃",
-    price: 88,
-    abv: "28%",
-    base: "黑麦威士忌 / 甜味美思 / 苦精",
-    desc: "比马天尼更暖，比古典更利落。樱桃沉在杯底，像夜色沉进河里。",
-    img: "assets/cocktails/manhattan.jpg",
-  },
-];
+import {
+  apiState,
+  health,
+  getCategories,
+  getProducts,
+  createOrder,
+  listOrders,
+  listTables,
+  listSessions,
+  createReservation,
+  myReservations,
+  getProfile,
+  saveProfile,
+} from "./api.js";
 
 const state = {
+  view: "home",
   filter: "all",
-  cart: /** @type {Record<string, number>} */ ({}),
+  categories: [],
+  products: [],
+  cart: /** @type {Record<string, {product: any, qty: number}>} */ ({}),
   activeId: null,
+  tables: [],
+  sessions: [],
+  selectedTable: "A01",
+  selectedSession: null,
 };
 
 const $ = (sel) => document.querySelector(sel);
 
-/* —— 波纹反馈 —— */
 function bindRipple(root = document) {
   root.addEventListener("pointerdown", (e) => {
-    const btn = e.target.closest(".btn, .filter, .nav-cart, .icon-btn, .qty button");
+    const btn = e.target.closest(".btn, .filter, .nav-cart, .icon-btn, .qty button, .chip, .session-item, .tab");
     if (!btn) return;
     const rect = btn.getBoundingClientRect();
     const size = Math.max(rect.width, rect.height);
@@ -128,18 +50,29 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove("show"), 1800);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function money(n) {
+  return `¥${Number(n) || 0}`;
+}
+
+function setApiBadge() {
+  const online = apiState.online;
+  const text = online ? "已连接后端" : "本地演示数据";
+  $("#apiBadge").textContent = text;
+  $("#footerApi").textContent = online
+    ? `API · ${apiState.lastSync ? new Date(apiState.lastSync).toLocaleTimeString() : ""}`
+    : "API 离线 · 使用本地数据";
+  $("#apiBadge").style.color = online ? "var(--gold)" : "var(--muted)";
 }
 
 function cartCount() {
-  return Object.values(state.cart).reduce((a, b) => a + b, 0);
+  return Object.values(state.cart).reduce((a, b) => a + b.qty, 0);
 }
 
 function cartTotal() {
-  return Object.entries(state.cart).reduce((sum, [id, qty]) => {
-    const item = COCKTAILS.find((c) => c.id === id);
-    return sum + (item ? item.price * qty : 0);
-  }, 0);
+  return Object.values(state.cart).reduce((s, b) => s + b.product.price * b.qty, 0);
 }
 
 function syncCartUI() {
@@ -147,11 +80,9 @@ function syncCartUI() {
   const total = cartTotal();
   $("#navCount").textContent = String(count);
   $("#barCount").textContent = String(count);
-  $("#barTotal").textContent = `¥${total}`;
-  $("#drawerTotal").textContent = `¥${total}`;
-
-  const bar = $("#cartBar");
-  bar.classList.toggle("show", count > 0);
+  $("#barTotal").textContent = money(total);
+  $("#drawerTotal").textContent = money(total);
+  $("#cartBar").classList.toggle("show", count > 0);
 
   const badge = $("#navCount");
   badge.classList.remove("bump");
@@ -163,21 +94,23 @@ function syncCartUI() {
 
 function renderCartList() {
   const box = $("#cartList");
-  const entries = Object.entries(state.cart).filter(([, q]) => q > 0);
+  const entries = Object.entries(state.cart);
   if (!entries.length) {
     box.innerHTML = `<div class="cart-empty">选酒单是空的<br />去菜单挑一杯吧</div>`;
     return;
   }
   box.innerHTML = entries
-    .map(([id, qty]) => {
-      const c = COCKTAILS.find((x) => x.id === id);
+    .map(([id, { product: c, qty }]) => {
+      const img = c.image
+        ? `<img src="${c.image}" alt="${c.name}" />`
+        : `<div class="ph">${c.name.slice(0, 1)}</div>`;
       return `
-        <div class="cart-item" data-id="${c.id}">
-          <div class="cart-item-img"><img src="${c.img}" alt="${c.name}" /></div>
+        <div class="cart-item" data-id="${id}">
+          <div class="cart-item-img">${img}</div>
           <div>
             <div class="cart-item-name">${c.name}</div>
-            <div class="cart-item-en">${c.en}</div>
-            <div class="cart-item-price">¥${c.price}</div>
+            <div class="cart-item-en">${c.en || c.categoryName || ""}</div>
+            <div class="cart-item-price">${money(c.price)}</div>
           </div>
           <div class="qty">
             <button type="button" data-act="dec" aria-label="减少">−</button>
@@ -189,11 +122,13 @@ function renderCartList() {
     .join("");
 }
 
-function addToCart(id, btn) {
-  state.cart[id] = (state.cart[id] || 0) + 1;
-  const item = COCKTAILS.find((c) => c.id === id);
+function addToCart(product, btn) {
+  if (!product) return;
+  const key = String(product.id);
+  if (!state.cart[key]) state.cart[key] = { product, qty: 0 };
+  state.cart[key].qty += 1;
   syncCartUI();
-  toast(`已加入 · ${item.name}`);
+  toast(`已加入 · ${product.name}`);
   if (btn && btn.classList.contains("btn")) {
     const old = btn.textContent;
     btn.textContent = "已加入";
@@ -206,52 +141,83 @@ function addToCart(id, btn) {
 }
 
 function changeQty(id, delta) {
-  const next = (state.cart[id] || 0) + delta;
-  if (next <= 0) delete state.cart[id];
-  else state.cart[id] = next;
+  const item = state.cart[id];
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) delete state.cart[id];
   syncCartUI();
 }
 
-function renderGrid() {
-  const grid = $("#cocktailGrid");
-  const list =
-    state.filter === "all"
-      ? COCKTAILS
-      : COCKTAILS.filter((c) => c.category === state.filter);
-
-  grid.innerHTML = list
-    .map(
-      (c, i) => `
-    <article class="card" data-id="${c.id}" style="animation-delay:${i * 60}ms">
-      <div class="card-media"><img src="${c.img}" alt="${c.name}" loading="lazy" /></div>
+function productCard(p, index = 0) {
+  const img = p.image
+    ? `<img src="${p.image}" alt="${p.name}" loading="lazy" />`
+    : `<div class="ph ph-lg">${p.name.slice(0, 1)}</div>`;
+  const tag = (p.tags && p.tags[0]) || p.categoryName || "";
+  return `
+    <article class="card" data-id="${p.id}" style="animation-delay:${index * 50}ms">
+      <div class="card-media">${img}</div>
       <div class="card-body">
-        <div class="card-en">${c.en}</div>
-        <h3 class="card-name">${c.name}</h3>
-        <p class="card-tag">${c.tag}</p>
+        <div class="card-en">${p.en || p.categoryName || ""}</div>
+        <h3 class="card-name">${p.name}</h3>
+        <p class="card-tag">${tag}${p.alcohol ? " · " + p.alcohol : ""}</p>
         <div class="card-foot">
-          <div class="card-price">¥${c.price}</div>
-          <button class="btn btn-gold" type="button" data-add="${c.id}">加入</button>
+          <div class="card-price">${money(p.price)}</div>
+          <button class="btn btn-gold" type="button" data-add="${p.id}">加入</button>
         </div>
       </div>
-    </article>`
+    </article>`;
+}
+
+function renderFeatured() {
+  const list = [...state.products]
+    .sort((a, b) => Number(!!b.image) - Number(!!a.image))
+    .slice(0, 4);
+  $("#featuredGrid").innerHTML = list.map((p, i) => productCard(p, i)).join("");
+}
+
+function renderFilters() {
+  const cats = [{ key: "all", name: "全部" }, ...state.categories];
+  $("#filters").innerHTML = cats
+    .map(
+      (c) =>
+        `<button class="filter ${state.filter === c.key ? "active" : ""}" data-filter="${c.key}" type="button">${c.name}</button>`
     )
     .join("");
 }
 
+function renderGrid() {
+  const list =
+    state.filter === "all"
+      ? state.products
+      : state.products.filter((p) => p.category === state.filter);
+  $("#cocktailGrid").innerHTML = list.map((p, i) => productCard(p, i)).join("");
+  $("#menuMeta").textContent = `${list.length} 款 · ${apiState.online ? "实时同步" : "本地演示"}`;
+}
+
 function openModal(id) {
-  const c = COCKTAILS.find((x) => x.id === id);
+  const c = state.products.find((x) => String(x.id) === String(id));
   if (!c) return;
-  state.activeId = id;
-  $("#modalImg").src = c.img;
-  $("#modalImg").alt = c.name;
-  $("#modalEn").textContent = c.en.toUpperCase();
+  state.activeId = String(c.id);
+  const imgEl = $("#modalImg");
+  if (c.image) {
+    imgEl.src = c.image;
+    imgEl.alt = c.name;
+    imgEl.style.display = "";
+  } else {
+    imgEl.removeAttribute("src");
+    imgEl.alt = c.name;
+    imgEl.style.display = "none";
+    imgEl.parentElement.innerHTML = `<div class="ph ph-xl">${c.name.slice(0, 1)}</div><img id="modalImg" alt="${c.name}" style="display:none" />`;
+  }
+  $("#modalEn").textContent = (c.en || c.categoryName || "").toUpperCase();
   $("#modalName").textContent = c.name;
-  $("#modalDesc").textContent = c.desc;
-  $("#modalPrice").textContent = `¥${c.price}`;
+  $("#modalDesc").textContent = c.description || "经典配方，吧台现调。";
+  $("#modalPrice").textContent = money(c.price);
   $("#modalMeta").innerHTML = `
-    <li><span>基酒 / 配方</span><span>${c.base}</span></li>
-    <li><span>酒精度</span><span>${c.abv}</span></li>
-    <li><span>风格</span><span>${c.tag}</span></li>`;
+    <li><span>品类</span><span>${c.categoryName || c.category}</span></li>
+    <li><span>酒精度</span><span>${c.alcohol || "—"}</span></li>
+    <li><span>标签</span><span>${(c.tags || []).join(" · ") || "—"}</span></li>
+    <li><span>库存</span><span>${c.stock ?? "充足"}</span></li>`;
   $("#modalMask").classList.add("open");
   document.body.style.overflow = "hidden";
 }
@@ -259,12 +225,14 @@ function openModal(id) {
 function closeModal() {
   $("#modalMask").classList.remove("open");
   state.activeId = null;
-  if (!$("#drawer").classList.contains("open")) {
-    document.body.style.overflow = "";
-  }
+  if (!$("#drawer").classList.contains("open")) document.body.style.overflow = "";
 }
 
 function openDrawer() {
+  const profile = getProfile();
+  const form = $("#checkoutForm");
+  if (profile?.nickname) form.contactName.value = profile.nickname;
+  if (profile?.phone) form.phone.value = profile.phone;
   $("#drawer").classList.add("open");
   $("#drawerMask").classList.add("open");
   $("#drawer").setAttribute("aria-hidden", "false");
@@ -275,8 +243,158 @@ function closeDrawer() {
   $("#drawer").classList.remove("open");
   $("#drawerMask").classList.remove("open");
   $("#drawer").setAttribute("aria-hidden", "true");
-  if (!$("#modalMask").classList.contains("open")) {
-    document.body.style.overflow = "";
+  if (!$("#modalMask").classList.contains("open")) document.body.style.overflow = "";
+}
+
+function switchView(view) {
+  state.view = view;
+  document.querySelectorAll(".view").forEach((el) => {
+    el.classList.toggle("active", el.dataset.view === view);
+  });
+  document.querySelectorAll(".tab, .nav-links a").forEach((el) => {
+    el.classList.toggle("active", el.dataset.view === view);
+  });
+  if (view === "orders") loadOrders();
+  if (view === "reserve") loadReserve();
+  if (view === "profile") loadProfileView();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function routeFromHash() {
+  const hash = (location.hash || "#home").replace("#", "") || "home";
+  const allowed = ["home", "menu", "reserve", "orders", "profile"];
+  switchView(allowed.includes(hash) ? hash : "home");
+}
+
+async function loadCatalog() {
+  const [categories, products] = await Promise.all([getCategories(), getProducts("all")]);
+  state.categories = categories;
+  state.products = products;
+  renderFilters();
+  renderFeatured();
+  renderGrid();
+  setApiBadge();
+}
+
+async function loadReserve() {
+  const profile = getProfile();
+  state.tables = await listTables();
+  if (!state.tables.find((t) => t.tableNo === state.selectedTable)) {
+    state.selectedTable = state.tables[0]?.tableNo || "A01";
+  }
+  $("#tableChips").innerHTML = state.tables
+    .map(
+      (t) =>
+        `<button type="button" class="chip ${t.tableNo === state.selectedTable ? "active" : ""}" data-table="${t.tableNo}">${t.name}<small>${t.area || ""} · ${t.seats} 座</small></button>`
+    )
+    .join("");
+  state.sessions = await listSessions(state.selectedTable);
+  if (!state.sessions.find((s) => String(s.id) === String(state.selectedSession?.id))) {
+    state.selectedSession = state.sessions[0] || null;
+  }
+  $("#sessionList").innerHTML = state.sessions.length
+    ? state.sessions
+        .map(
+          (s) => `
+      <button type="button" class="session-item ${String(s.id) === String(state.selectedSession?.id) ? "active" : ""}" data-session="${s.id}">
+        <div>
+          <div class="session-name">${s.sessionName}</div>
+          <div class="session-time">${s.startTime} — ${s.endTime} · 余 ${s.availableSeats} 座</div>
+        </div>
+        <div class="session-price">${money(s.price)}</div>
+      </button>`
+        )
+        .join("")
+    : `<div class="cart-empty">暂无可用时段</div>`;
+
+  const form = $("#reserveForm");
+  if (profile?.nickname && !form.nickname.value) form.nickname.value = profile.nickname;
+  if (profile?.phone && !form.phone.value) form.phone.value = profile.phone;
+  updateReserveSummary();
+  setApiBadge();
+}
+
+function updateReserveSummary() {
+  const s = state.selectedSession;
+  if (!s) {
+    $("#reserveSummary").textContent = "请选择时段";
+    return;
+  }
+  const table = state.tables.find((t) => t.tableNo === state.selectedTable);
+  $("#reserveSummary").textContent = `${table?.name || state.selectedTable} · ${s.sessionName} · ${s.startTime}-${s.endTime} · ${money(s.price)}`;
+}
+
+async function loadOrders() {
+  const orders = await listOrders();
+  const box = $("#orderList");
+  if (!orders.length) {
+    box.innerHTML = `<div class="cart-empty">暂无订单<br />去酒单点一杯吧</div>`;
+  } else {
+    box.innerHTML = orders
+      .map((o) => {
+        const items = (o.items || [])
+          .map((i) => `${i.name}×${i.quantity}`)
+          .join("、");
+        return `
+        <article class="order-card">
+          <div class="order-top">
+            <div>
+              <div class="order-no">${o.orderNo}</div>
+              <div class="order-time">${formatTime(o.createdAt)}</div>
+            </div>
+            <div class="status-tag">${o.statusText || o.status}</div>
+          </div>
+          <div class="order-items">${items || "—"}</div>
+          <div class="order-foot">
+            <span>${o.tableNo ? "桌台 " + o.tableNo : "到店自取"}${o.contactName ? " · " + o.contactName : ""}</span>
+            <strong>${money(o.payPrice || o.totalPrice)}</strong>
+          </div>
+        </article>`;
+      })
+      .join("");
+  }
+  setApiBadge();
+}
+
+async function loadProfileView() {
+  const profile = getProfile() || {};
+  const form = $("#profileForm");
+  form.nickname.value = profile.nickname || "";
+  form.phone.value = profile.phone || "";
+  const list = await myReservations();
+  const box = $("#myReservations");
+  if (!list.length) {
+    box.innerHTML = `<div class="cart-empty">暂无预约</div>`;
+  } else {
+    box.innerHTML = list
+      .map(
+        (r) => `
+      <article class="order-card">
+        <div class="order-top">
+          <div>
+            <div class="order-no">${r.seatLabel || r.seatNo + " 号座"}</div>
+            <div class="order-time">${formatTime(r.createdAt)}</div>
+          </div>
+          <div class="status-tag">${r.status || "pending"}</div>
+        </div>
+        <div class="order-items">${r.nickname || ""} · ${r.phone || ""}</div>
+        <div class="order-foot">
+          <span>场次 #${r.sessionId}</span>
+          <strong>${money(r.ticketPrice)}</strong>
+        </div>
+      </article>`
+      )
+      .join("");
+  }
+  setApiBadge();
+}
+
+function formatTime(iso) {
+  if (!iso) return "";
+  try {
+    return new Date(iso).toLocaleString("zh-CN", { hour12: false });
+  } catch {
+    return String(iso);
   }
 }
 
@@ -291,41 +409,53 @@ function initAgeGate() {
     gate.classList.add("hidden");
     toast("欢迎光临 · 暮色酒馆");
   });
-  $("#ageLeave").addEventListener("click", () => {
-    toast("未成年人禁止饮酒");
-  });
+  $("#ageLeave").addEventListener("click", () => toast("未成年人禁止饮酒"));
 }
 
 function init() {
   bindRipple();
   initAgeGate();
-  renderGrid();
+  loadCatalog();
   syncCartUI();
+  routeFromHash();
+  window.addEventListener("hashchange", routeFromHash);
+
+  $("#topNav").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-view]");
+    if (a) switchView(a.dataset.view);
+  });
+  $("#tabbar").addEventListener("click", (e) => {
+    const a = e.target.closest("[data-view]");
+    if (!a) return;
+    e.preventDefault();
+    location.hash = a.dataset.view;
+    switchView(a.dataset.view);
+  });
 
   $("#filters").addEventListener("click", (e) => {
     const btn = e.target.closest(".filter");
     if (!btn) return;
     state.filter = btn.dataset.filter;
-    document.querySelectorAll(".filter").forEach((el) => el.classList.remove("active"));
-    btn.classList.add("active");
+    renderFilters();
     renderGrid();
   });
 
-  $("#cocktailGrid").addEventListener("click", (e) => {
+  document.addEventListener("click", (e) => {
     const add = e.target.closest("[data-add]");
     if (add) {
       e.stopPropagation();
-      addToCart(add.dataset.add, add);
+      const p = state.products.find((x) => String(x.id) === add.dataset.add);
+      addToCart(p, add);
       return;
     }
-    const card = e.target.closest(".card");
+    const card = e.target.closest(".card[data-id]");
     if (card) openModal(card.dataset.id);
   });
 
   $("#modalAdd").addEventListener("click", (e) => {
-    if (state.activeId) addToCart(state.activeId, e.currentTarget);
+    const p = state.products.find((x) => String(x.id) === state.activeId);
+    addToCart(p, e.currentTarget);
   });
-
   $("#closeModal").addEventListener("click", closeModal);
   $("#modalMask").addEventListener("click", (e) => {
     if (e.target === $("#modalMask")) closeModal();
@@ -340,23 +470,98 @@ function init() {
     const btn = e.target.closest("[data-act]");
     if (!btn) return;
     const id = btn.closest(".cart-item")?.dataset.id;
-    if (!id) return;
-    changeQty(id, btn.dataset.act === "inc" ? 1 : -1);
+    if (id) changeQty(id, btn.dataset.act === "inc" ? 1 : -1);
   });
 
-  $("#checkoutBtn").addEventListener("click", (e) => {
+  $("#checkoutForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
     if (!cartCount()) {
       toast("请先选酒");
       return;
     }
-    state.cart = {};
-    syncCartUI();
-    closeDrawer();
-    toast("下单成功 · 请在吧台取酒");
+    const fd = new FormData(e.target);
+    const items = Object.values(state.cart).map(({ product, qty }) => ({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: qty,
+    }));
+    const payload = {
+      contactName: fd.get("contactName"),
+      phone: fd.get("phone"),
+      tableNo: fd.get("tableNo") || "",
+      remark: fd.get("remark") || "",
+      items,
+    };
+    saveProfile({
+      ...(getProfile() || {}),
+      nickname: payload.contactName,
+      phone: payload.phone,
+    });
+    const result = await createOrder(payload);
+    if (result.ok) {
+      state.cart = {};
+      syncCartUI();
+      closeDrawer();
+      toast(result.remote ? `下单成功 · ${result.order.orderNo}` : `已记录 · ${result.order.orderNo}`);
+      location.hash = "orders";
+    }
   });
 
-  $("#reserveBtn").addEventListener("click", (e) => {
-    toast("预约请求已记录 · 稍后确认");
+  $("#tableChips").addEventListener("click", async (e) => {
+    const chip = e.target.closest("[data-table]");
+    if (!chip) return;
+    state.selectedTable = chip.dataset.table;
+    state.selectedSession = null;
+    await loadReserve();
+  });
+
+  $("#sessionList").addEventListener("click", (e) => {
+    const item = e.target.closest("[data-session]");
+    if (!item) return;
+    state.selectedSession = state.sessions.find((s) => String(s.id) === item.dataset.session) || null;
+    $("#sessionList").querySelectorAll(".session-item").forEach((el) => {
+      el.classList.toggle("active", el === item);
+    });
+    updateReserveSummary();
+  });
+
+  $("#reserveForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!state.selectedSession) {
+      toast("请选择时段");
+      return;
+    }
+    const fd = new FormData(e.target);
+    const payload = {
+      sessionId: Number(state.selectedSession.id),
+      seatNo: Number(fd.get("seatNo") || 1),
+      nickname: fd.get("nickname"),
+      phone: fd.get("phone"),
+      ticketPrice: state.selectedSession.price,
+    };
+    saveProfile({ nickname: payload.nickname, phone: payload.phone, ...(getProfile() || {}) });
+    const result = await createReservation(payload);
+    if (result.ok) {
+      toast(result.remote ? "预约成功" : "预约已记录（本地）");
+      location.hash = "profile";
+    }
+  });
+
+  $("#refreshOrders").addEventListener("click", async () => {
+    await loadOrders();
+    toast("已刷新");
+  });
+
+  $("#profileForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    saveProfile({
+      ...(getProfile() || {}),
+      nickname: fd.get("nickname"),
+      phone: fd.get("phone"),
+    });
+    toast("已保存");
   });
 
   document.addEventListener("keydown", (e) => {
@@ -364,6 +569,11 @@ function init() {
       closeModal();
       closeDrawer();
     }
+  });
+
+  health().then(() => {
+    setApiBadge();
+    if (apiState.online) loadCatalog();
   });
 }
 

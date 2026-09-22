@@ -13,7 +13,6 @@
 <body>
 <p data-aigc-mark="1" style="margin:0 0 8px;font-size:10px;line-height:1.3;color:#6b6560;font-weight:400;">AI生成</p>
 
-  <!-- 年龄确认 -->
   <div class="age-gate" id="ageGate">
     <div class="age-card">
       <div class="age-mark">M</div>
@@ -36,9 +35,11 @@
           <div class="brand-meta">TWILIGHT BAR · EST. 2019</div>
         </div>
       </div>
-      <nav class="nav-links">
-        <a href="#menu">酒单</a>
-        <a href="#about">关于</a>
+      <nav class="nav-links" id="topNav">
+        <a href="#menu" data-view="menu">酒单</a>
+        <a href="#reserve" data-view="reserve">预约</a>
+        <a href="#orders" data-view="orders">订单</a>
+        <a href="#profile" data-view="profile">我的</a>
         <button class="nav-cart" id="openCart" type="button" aria-label="打开购物车">
           <span class="nav-cart-label">选酒</span>
           <span class="nav-cart-count" id="navCount">0</span>
@@ -46,51 +47,136 @@
       </nav>
     </header>
 
-    <section class="hero">
-      <div class="hero-eyebrow">OPEN 18:00 — 02:00</div>
-      <h1 class="hero-title">暗光之中<br /><em>杯中自有故事</em></h1>
-      <p class="hero-sub">精选经典配方 · 精确比例 · 现调现饮</p>
-      <div class="hero-actions">
-        <a class="btn btn-gold" href="#menu">浏览酒单</a>
-        <button class="btn btn-ghost" id="reserveBtn" type="button">预约座位</button>
+    <!-- 首页 -->
+    <section class="view active" id="view-home" data-view="home">
+      <div class="hero">
+        <div class="hero-eyebrow">OPEN 18:00 — 02:00 · <span id="apiBadge">连接中</span></div>
+        <h1 class="hero-title">暗光之中<br /><em>杯中自有故事</em></h1>
+        <p class="hero-sub">精选经典配方 · 精确比例 · 现调现饮</p>
+        <div class="hero-actions">
+          <a class="btn btn-gold" href="#menu">浏览酒单</a>
+          <a class="btn btn-ghost" href="#reserve">预约座位</a>
+        </div>
+        <div class="hero-rule"></div>
       </div>
-      <div class="hero-rule"></div>
+
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow">SIGNATURE</p>
+          <h2 class="section-title">今夜推荐</h2>
+        </div>
+        <a class="section-note link" href="#menu">全部酒单 ›</a>
+      </div>
+      <div class="grid" id="featuredGrid"></div>
     </section>
 
-    <section class="menu" id="menu">
+    <!-- 酒单 -->
+    <section class="view" id="view-menu" data-view="menu">
       <div class="section-head">
         <div>
           <p class="section-eyebrow">SIGNATURE MENU</p>
           <h2 class="section-title">今夜酒单</h2>
         </div>
-        <p class="section-note">点击卡片查看配方 · 加入选酒</p>
+        <p class="section-note" id="menuMeta">加载中…</p>
       </div>
-
-      <div class="filters" id="filters" role="tablist">
-        <button class="filter active" data-filter="all" type="button">全部</button>
-        <button class="filter" data-filter="classic" type="button">经典</button>
-        <button class="filter" data-filter="fresh" type="button">清爽</button>
-        <button class="filter" data-filter="bold" type="button">浓郁</button>
-        <button class="filter" data-filter="coffee" type="button">咖啡</button>
-      </div>
-
+      <div class="filters" id="filters" role="tablist"></div>
       <div class="grid" id="cocktailGrid"></div>
     </section>
 
-    <section class="about" id="about">
-      <div class="about-line"></div>
-      <p class="about-label">THE HOUSE</p>
-      <h2 class="about-title">少即是多。一杯刚好。</h2>
-      <p class="about-copy">我们只做经过时间验证的经典鸡尾酒。精确到毫升的配比、当日鲜果、透明冰，以及恰到好处的克制装饰。</p>
+    <!-- 预约 -->
+    <section class="view" id="view-reserve" data-view="reserve">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow">RESERVATION</p>
+          <h2 class="section-title">预约座位</h2>
+        </div>
+        <p class="section-note">选择桌台时段，锁定今晚位置</p>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel">
+          <p class="panel-label">选择桌台</p>
+          <div class="chip-row" id="tableChips"></div>
+          <p class="panel-label" style="margin-top:28px">选择时段</p>
+          <div class="session-list" id="sessionList"></div>
+        </div>
+        <form class="panel form" id="reserveForm">
+          <p class="panel-label">预订信息</p>
+          <label class="field">
+            <span>昵称</span>
+            <input name="nickname" required placeholder="怎么称呼您" autocomplete="name" />
+          </label>
+          <label class="field">
+            <span>手机号</span>
+            <input name="phone" required placeholder="11 位手机号" inputmode="tel" maxlength="11" />
+          </label>
+          <label class="field">
+            <span>座位号</span>
+            <input name="seatNo" type="number" min="1" max="12" value="1" required />
+          </label>
+          <div class="form-summary" id="reserveSummary">请选择时段</div>
+          <button class="btn btn-gold wide" type="submit">确认预约</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 订单 -->
+    <section class="view" id="view-orders" data-view="orders">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow">ORDERS</p>
+          <h2 class="section-title">我的订单</h2>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refreshOrders" type="button">刷新</button>
+      </div>
+      <div class="order-list" id="orderList"></div>
+    </section>
+
+    <!-- 我的 -->
+    <section class="view" id="view-profile" data-view="profile">
+      <div class="section-head">
+        <div>
+          <p class="section-eyebrow">MEMBERSHIP</p>
+          <h2 class="section-title">我的</h2>
+        </div>
+      </div>
+      <div class="panel-row">
+        <form class="panel form" id="profileForm">
+          <p class="panel-label">常用联系方式</p>
+          <label class="field">
+            <span>昵称</span>
+            <input name="nickname" placeholder="您的称呼" />
+          </label>
+          <label class="field">
+            <span>手机号</span>
+            <input name="phone" placeholder="11 位手机号" maxlength="11" />
+          </label>
+          <button class="btn btn-gold wide" type="submit">保存</button>
+          <p class="field-hint">用于下单与预约自动填入</p>
+        </form>
+        <div class="panel">
+          <p class="panel-label">我的预约</p>
+          <div class="order-list" id="myReservations"></div>
+        </div>
+      </div>
     </section>
 
     <footer class="footer">
       <span>© 暮色酒馆</span>
+      <span id="footerApi">API —</span>
       <span>请理性饮酒 · 未成年人禁止饮酒</span>
     </footer>
   </div>
 
-  <!-- 底部选酒栏 -->
+  <!-- 底部导航（移动端） -->
+  <nav class="tabbar" id="tabbar">
+    <a href="#home" data-view="home" class="tab active">首页</a>
+    <a href="#menu" data-view="menu" class="tab">酒单</a>
+    <a href="#reserve" data-view="reserve" class="tab">预约</a>
+    <a href="#orders" data-view="orders" class="tab">订单</a>
+    <a href="#profile" data-view="profile" class="tab">我的</a>
+  </nav>
+
   <div class="cart-bar" id="cartBar">
     <div class="cart-bar-info">
       <span class="cart-bar-count"><strong id="barCount">0</strong> 杯</span>
@@ -99,7 +185,6 @@
     <button class="btn btn-gold btn-sm" id="openCartBar" type="button">查看选酒</button>
   </div>
 
-  <!-- 购物车抽屉 -->
   <div class="drawer-mask" id="drawerMask"></div>
   <aside class="drawer" id="drawer" aria-hidden="true">
     <div class="drawer-head">
@@ -107,16 +192,31 @@
       <button class="icon-btn" id="closeCart" type="button" aria-label="关闭">✕</button>
     </div>
     <div class="drawer-body" id="cartList"></div>
-    <div class="drawer-foot">
+    <form class="drawer-foot form" id="checkoutForm">
+      <label class="field">
+        <span>联系人</span>
+        <input name="contactName" required placeholder="姓名" />
+      </label>
+      <label class="field">
+        <span>手机号</span>
+        <input name="phone" required placeholder="手机号" maxlength="11" />
+      </label>
+      <label class="field">
+        <span>桌台号</span>
+        <input name="tableNo" placeholder="如 A01（可选）" />
+      </label>
+      <label class="field">
+        <span>备注</span>
+        <input name="remark" placeholder="少冰 / 外带等" />
+      </label>
       <div class="drawer-total">
         <span>合计</span>
         <strong id="drawerTotal">¥0</strong>
       </div>
-      <button class="btn btn-gold wide" id="checkoutBtn" type="button">确认下单</button>
-    </div>
+      <button class="btn btn-gold wide" type="submit">确认下单</button>
+    </form>
   </aside>
 
-  <!-- 详情弹层 -->
   <div class="modal-mask" id="modalMask">
     <div class="modal" id="modal" role="dialog">
       <button class="icon-btn modal-close" id="closeModal" type="button" aria-label="关闭">✕</button>
@@ -138,6 +238,6 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
