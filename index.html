@@ -20,8 +20,8 @@
       <h1 class="age-title">暮色酒馆</h1>
       <p class="age-copy">本店供应酒精饮品，请确认您已年满 18 周岁。</p>
       <div class="age-actions">
-        <button class="btn btn-gold" id="ageConfirm" type="button">我已满 18 岁</button>
-        <button class="btn btn-ghost" id="ageLeave" type="button">离开</button>
+        <button class="btn btn-gold" id="ageConfirm" type="button" onclick="window.TavernAgeGate && window.TavernAgeGate.accept()">我已满 18 岁</button>
+        <button class="btn btn-ghost" id="ageLeave" type="button" onclick="window.TavernAgeGate && window.TavernAgeGate.reject()">离开</button>
       </div>
     </div>
   </div>
@@ -238,6 +238,7 @@
 
   <div class="toast" id="toast"></div>
 
-  <script type="module" src="app.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
