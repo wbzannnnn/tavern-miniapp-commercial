@@ -3,7 +3,7 @@
  * 经典脚本，避免 module 加载失败导致整页按钮失效。
  */
 (function (global) {
-  const API_BASE = "http://127.0.0.1:48181/api";
+  const API_BASE = global.TAVERN_API_BASE || (location.protocol === "file:" ? "http://127.0.0.1:48181/api" : location.protocol + "//" + location.hostname + ":48181/api");
 
   const FALLBACK_CATEGORIES = [
     { key: "cocktail", name: "鸡尾酒" },
@@ -14,6 +14,12 @@
   ];
 
   const IMAGE_MAP = {
+"招牌金汤力": "assets/cocktails/gin-tonic.jpg",
+"暮色威士忌酸": "assets/cocktails/whiskey-sour.jpg",
+"精酿 IPA": "assets/cocktails/craft-ipa.jpg",
+"单一麦芽威士忌": "assets/cocktails/single-malt.jpg",
+"烟熏牛肉粒": "assets/cocktails/smoked-beef.jpg",
+"无酒精莫吉托": "assets/cocktails/mojito.jpg",
     "内格罗尼": "assets/cocktails/negroni.jpg",
     "古典": "assets/cocktails/old-fashioned.jpg",
     "玛格丽特": "assets/cocktails/margarita.jpg",
@@ -26,6 +32,7 @@
   };
 
   const EN_MAP = {
+"暮色威士忌酸":"Twilight Whiskey Sour", "招牌金汤力":"Signature Gin & Tonic",
     "内格罗尼": "Negroni",
     "古典": "Old Fashioned",
     "玛格丽特": "Margarita",
@@ -55,21 +62,6 @@
     { id: 12, name: "无酒精莫吉托", category: "soft", categoryName: "无酒精", price: 38, stock: 40, tags: ["薄荷", "无酒精"], alcohol: "0%", description: "薄荷、青柠与苏打水，清爽无酒精。", image: IMAGE_MAP["莫吉托"] },
   ];
 
-  const FALLBACK_TABLES = [
-    { tableNo: "A01", name: "A01 桌", seats: 2, area: "大厅" },
-    { tableNo: "A02", name: "A02 桌", seats: 4, area: "大厅" },
-    { tableNo: "A03", name: "A03 桌", seats: 4, area: "大厅" },
-    { tableNo: "B01", name: "B01 卡座", seats: 6, area: "卡座区" },
-  ];
-
-  const FALLBACK_SESSIONS = [
-    { id: 1, tableId: 1, tableName: "A01 桌", sessionName: "今晚 · 第一场", startTime: "18:00", endTime: "21:00", price: 50, availableSeats: 2, status: "open" },
-    { id: 2, tableId: 1, tableName: "A01 桌", sessionName: "今晚 · 第二场", startTime: "21:30", endTime: "00:30", price: 80, availableSeats: 2, status: "open" },
-    { id: 3, tableId: 2, tableName: "A02 桌", sessionName: "今晚 · 第一场", startTime: "18:00", endTime: "21:00", price: 60, availableSeats: 4, status: "open" },
-    { id: 4, tableId: 2, tableName: "A02 桌", sessionName: "今晚 · 第二场", startTime: "21:30", endTime: "00:30", price: 100, availableSeats: 4, status: "open" },
-    { id: 5, tableId: 4, tableName: "B01 卡座", sessionName: "卡座专场", startTime: "20:00", endTime: "23:59", price: 200, availableSeats: 6, status: "open" },
-  ];
-
   const apiState = { online: false, lastSync: null, source: "local" };
 
   function request(path, options) {
@@ -78,7 +70,10 @@
       method: options.method || "GET",
       headers: Object.assign({ "Content-Type": "application/json" }, options.headers || {}),
       body: options.body,
+      signal: AbortSignal.timeout(15000),
     }).then(function (res) {
+      if (res.status === 401) throw new Error("请在微信小程序登录后下单或查看记录");
+      if (res.status === 403) throw new Error("当前账号没有访问权限");
       if (!res.ok) throw new Error("HTTP " + res.status);
       return res.json();
     }).then(function (body) {
@@ -133,34 +128,6 @@
     };
   }
 
-  function saveLocalOrder(order) {
-    var list = loadLocalOrders();
-    list.unshift(order);
-    localStorage.setItem("tavern.orders", JSON.stringify(list.slice(0, 50)));
-  }
-
-  function loadLocalOrders() {
-    try {
-      return JSON.parse(localStorage.getItem("tavern.orders") || "[]");
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveLocalReservation(reservation) {
-    var list = loadLocalReservations();
-    list.unshift(reservation);
-    localStorage.setItem("tavern.reservations", JSON.stringify(list.slice(0, 50)));
-  }
-
-  function loadLocalReservations() {
-    try {
-      return JSON.parse(localStorage.getItem("tavern.reservations") || "[]");
-    } catch (e) {
-      return [];
-    }
-  }
-
   function health() {
     return request("/health").then(function () {
       apiState.online = true;
@@ -198,53 +165,32 @@
     }).catch(function () {
       apiState.online = false;
       apiState.source = "local";
-      var list = FALLBACK_PRODUCTS.map(normalizeProduct);
+      var list = FALLBACK_PRODUCTS.map(function (p) { return normalizeProduct(Object.assign({}, p, { id: "preview-" + p.id })); });
       return category === "all" || !category ? list : list.filter(function (p) { return p.category === category; });
     });
   }
 
+  var pendingOrder;
   function createOrder(payload) {
-    return request("/app/orders", { method: "POST", body: JSON.stringify(payload) }).then(function (data) {
-      var order = normalizeOrder(data);
-      saveLocalOrder(order);
+    var body = JSON.stringify(payload);
+    if (!pendingOrder || pendingOrder.body !== body) {
+      pendingOrder = { body: body, key: "web-" + Date.now() + "-" + Math.random().toString(36).slice(2) };
+    }
+    var attempt = pendingOrder;
+    return request("/app/orders", {
+      method: "POST", body: body, headers: { "Idempotency-Key": attempt.key }
+    }).then(function (data) {
+      if (!data || !data.id) throw new Error("未收到订单确认，请刷新订单查询后再试");
+      if (pendingOrder === attempt) pendingOrder = null;
       apiState.online = true;
-      return { ok: true, order: order, remote: true };
-    }).catch(function (e) {
-      var total = payload.items.reduce(function (s, i) { return s + Number(i.price) * i.quantity; }, 0);
-      var order = {
-        id: "local-" + Date.now(),
-        orderNo: "T" + Date.now(),
-        status: "created",
-        statusText: "已下单",
-        totalPrice: total,
-        payPrice: total,
-        createdAt: new Date().toISOString(),
-        contactName: payload.contactName,
-        phone: payload.phone,
-        tableNo: payload.tableNo || "",
-        remark: payload.remark || "",
-        items: payload.items,
-      };
-      saveLocalOrder(order);
-      apiState.online = false;
-      return { ok: true, order: order, remote: false, error: e.message };
+      return { ok: true, order: normalizeOrder(data), remote: true };
     });
   }
 
   function listOrders() {
     return request("/app/orders").then(function (data) {
       apiState.online = true;
-      return data || [];
-    }).catch(function () {
-      apiState.online = false;
-      return [];
-    }).then(function (remote) {
-      var local = loadLocalOrders();
-      var map = {};
-      local.concat((remote || []).map(normalizeOrder)).forEach(function (o) { map[o.id] = o; });
-      return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
-        return String(b.createdAt).localeCompare(String(a.createdAt));
-      });
+      return (data || []).map(normalizeOrder);
     });
   }
 
@@ -254,7 +200,7 @@
         return { tableNo: t.tableNo || t.table_no, name: t.name, seats: t.seats, area: t.area };
       });
     }).catch(function () {
-      return FALLBACK_TABLES;
+      return [];
     });
   }
 
@@ -275,49 +221,17 @@
         };
       });
     }).catch(function () {
-      return FALLBACK_SESSIONS.filter(function (s) { return s.tableName.indexOf(tableNo) === 0; });
+      return [];
     });
   }
 
   function createReservation(payload) {
-    return request("/app/tables/reservations", { method: "POST", body: JSON.stringify(payload) }).then(function (data) {
-      saveLocalReservation(data);
-      apiState.online = true;
-      return { ok: true, reservation: data, remote: true };
-    }).catch(function (e) {
-      var reservation = {
-        id: Date.now(),
-        sessionId: payload.sessionId,
-        seatNo: payload.seatNo,
-        seatLabel: payload.seatNo + " 号座",
-        nickname: payload.nickname,
-        phone: payload.phone,
-        status: "pending",
-        ticketPrice: payload.ticketPrice || 0,
-        createdAt: new Date().toISOString(),
-      };
-      saveLocalReservation(reservation);
-      apiState.online = false;
-      return { ok: true, reservation: reservation, remote: false, error: e.message };
+    return request("/app/tables/reservations", {method:"POST",body:JSON.stringify(payload)}).then(function(data){
+      if (!data || !data.id) throw new Error("未收到预约确认，请查询预约记录");
+      return {ok:true,remote:true,reservation:data};
     });
   }
-
-  function myReservations() {
-    return request("/app/tables/reservations/my").then(function (data) {
-      apiState.online = true;
-      return data || [];
-    }).catch(function () {
-      apiState.online = false;
-      return [];
-    }).then(function (remote) {
-      var local = loadLocalReservations();
-      var map = {};
-      local.concat(remote || []).forEach(function (r) { map[String(r.id)] = r; });
-      return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
-        return String(b.createdAt).localeCompare(String(a.createdAt));
-      });
-    });
-  }
+  function myReservations() { return request("/app/tables/reservations/my"); }
 
   function getProfile() {
     try {
@@ -339,7 +253,7 @@
     var gate = document.getElementById("ageGate");
     if (gate) {
       gate.classList.add("hidden");
-      gate.style.display = "none";
+
     }
     var toastEl = document.getElementById("toast");
     if (toastEl) {

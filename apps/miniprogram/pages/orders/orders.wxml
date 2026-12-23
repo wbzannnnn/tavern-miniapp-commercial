@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="title">我的订单</view>
+
+  <view wx:if="{{loading}}" class="loading">加载中...</view>
+
+  <view wx:elif="{{error}}" class="empty">{{error}}<button class="btn btn-ghost" bindtap="refreshOrders">重新加载</button></view>
+  <view wx:elif="{{orders.length === 0}}" class="state-panel"><view class="state-title">第一杯，从这里开始</view><view class="state-note">暂无订单，去酒单挑选喜欢的味道。</view><button class="btn btn-gold" bindtap="goMenu">浏览酒单</button></view>
+
+  <view wx:else class="order-list">
+    <view wx:for="{{orders}}" wx:key="id" class="order-card card" data-id="{{item.id}}" bindtap="openOrder">
+      <view class="order-head">
+        <view class="order-id">{{item.displayId}}</view>
+        <status-tag type="{{item.status}}" text="{{item.statusText}}" />
+      </view>
+      <view class="order-time">{{item.createdAt}} · {{item.tableLabel}}</view>
+      <view class="order-items">
+        <text wx:for="{{item.items}}" wx:key="productId">{{item.name}} x{{item.quantity}} </text>
+      </view>
+      <view class="order-total">¥{{item.showPrice}}</view>
+    </view>
+  </view>
+</view>

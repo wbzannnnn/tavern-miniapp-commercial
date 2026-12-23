@@ -1,0 +1,7 @@
+<view wx:if="{{count > 0}}" class="cart-bar">
+  <view>
+    <view class="total">¥{{total}}</view>
+    <view class="count">已选 {{count}} 件</view>
+  </view>
+  <button class="checkout" bindtap="handleCheckout">查看购物车</button>
+</view>

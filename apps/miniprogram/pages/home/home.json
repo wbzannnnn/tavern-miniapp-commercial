@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "暮色酒馆",
+  "usingComponents": {
+    "age-gate": "/components/age-gate/age-gate",
+    "product-card": "/components/product-card/product-card",
+    "cart-bar": "/components/cart-bar/cart-bar"
+  }
+}

@@ -1,0 +1,18 @@
+<view class="product-card card-in {{pressed ? 'is-pressed' : ''}}" style="animation-delay: {{index * 50}}ms" bindtouchstart="handlePressIn" bindtouchend="handlePressOut" bindtouchcancel="handlePressOut" bindtap="handleOpen">
+  <view class="card-media">
+    <image wx:if="{{product.image}}" class="card-img" src="{{product.image}}" mode="aspectFill" lazy-load />
+    <view wx:else class="card-ph">{{product.en || product.name}}</view>
+  </view>
+  <view class="card-body">
+    <view class="card-en">{{product.en || ''}}</view>
+    <view class="card-name">{{product.name}}</view>
+    <view class="card-tag">{{product.tags[0] || ''}}{{product.alcohol ? ' · ' + product.alcohol : ''}}</view>
+    <view class="card-foot">
+      <view class="card-price">¥{{product.price}}</view>
+      <button disabled="{{product.preview || product.stock === 0}}" hover-class="press-feedback" class="card-add {{added ? 'is-added' : ''}}" catchtap="handleAdd">
+        <view class="add-ripple" wx:if="{{added}}"></view>
+        {{product.preview ? '仅浏览' : product.stock === 0 ? '售罄' : added ? '已加入' : '加入'}}
+      </button>
+    </view>
+  </view>
+</view>

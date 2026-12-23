@@ -1,0 +1,20 @@
+<view class="page">
+  <view class="page-eyebrow">HAPPENINGS</view><view class="page-heading">相聚的理由</view>
+  <view class="subtitle">音乐、微醺与好朋友，让夜晚多一点期待。</view>
+
+  <view wx:if="{{!activities.length}}" class="state-panel"><view class="state-title">下一场好戏，敬请期待</view><view class="state-note">暂无已发布的线上活动。您可以先预约座位，或到店了解当晚安排。</view><button class="btn btn-gold" bindtap="goReserve">预约座位</button></view>
+  <view class="activity-list">
+    <view wx:for="{{activities}}" wx:key="id" class="activity-card" data-id="{{item.id}}" bindtap="openActivity">
+      <view class="cover">
+        <image wx:if="{{item.cover}}" class="cover-img" src="{{item.cover}}" mode="aspectFill" />
+        <text wx:else class="cover-ph">{{item.initial || item.title}}</text>
+      </view>
+      <view class="content">
+        <view class="activity-title">{{item.title}}</view>
+        <view class="activity-date">{{item.date}}</view>
+        <view class="activity-desc">{{item.description}}</view>
+        <view class="activity-price">¥{{item.price}}</view>
+      </view>
+    </view>
+  </view>
+</view>

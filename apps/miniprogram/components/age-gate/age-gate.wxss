@@ -1,0 +1,52 @@
+.mask {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40rpx;
+  background: rgba(10,10,9,0.85);
+  backdrop-filter: blur(12rpx);
+}
+
+.panel {
+  width: 100%;
+  max-width: 580rpx;
+  padding: 44rpx 36rpx 36rpx;
+  border-radius: 4rpx;
+  background: #fffefa;
+  border: 1rpx solid #deddd4;
+  text-align: center;
+}
+
+.title {
+  color: #252820;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 36rpx;
+  letter-spacing: 4rpx;
+}
+
+.body {
+  margin-top: 24rpx;
+  color: #76786d;
+  font-size: 28rpx;
+  line-height: 1.7;
+}
+
+.actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 36rpx;
+}
+
+.actions .btn {
+  flex: 1;
+}
+
+.actions .btn-primary {
+  border: 0;
+  background: #746449;
+  color: #fffefa;
+}
+.actions .btn{display:flex;align-items:center;justify-content:center;min-height:84rpx;padding:0 20rpx;font-size:24rpx;line-height:1.4;border-radius:6rpx;transition:transform .16s,opacity .16s}.actions .btn::after{border:0}.actions .btn:active{transform:scale(.97);opacity:.85}.actions .btn-primary{background:#252820;color:#fffefa}.actions .btn-ghost{background:transparent;border:1rpx solid #d4d2c8;color:#252820}

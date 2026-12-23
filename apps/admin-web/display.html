@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>桌台投屏</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d0c0b;
+      color: #e8e2d9;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* ====== Top Bar ====== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 36px;
+      z-index: 10;
+    }
+    .topbar .logo { font-size: 20px; font-weight: 900; letter-spacing: 6px; color: #fffaf2; }
+    .topbar .clock { font-size: 52px; font-weight: 200; color: #d4a84d; font-variant-numeric: tabular-nums; letter-spacing: 4px; }
+
+    /* ====== Main Area ====== */
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 40px 60px;
+    }
+
+    /* ====== Poker Table Oval ====== */
+    .poker-table {
+      position: relative;
+      width: 900px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, #1a5c2a 0%, #0f3d1a 45%, #0a2810 70%, #0d0c0b 100%);
+      border: 6px solid #2a1a10;
+      box-shadow:
+        0 0 60px rgba(0,0,0,0.6),
+        inset 0 0 80px rgba(0,0,0,0.3),
+        0 0 0 14px #1a100c,
+        0 0 0 18px #2d1f14;
+    }
+
+    /* felt texture */
+    .poker-table::before {
+      content: "";
+      position: absolute;
+      inset: 8% 12%;
+      border-radius: 50%;
+      border: 2px solid rgba(212,168,77,0.15);
+    }
+
+    /* center text */
+    .table-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 2;
+    }
+    .table-name-display { font-size: 38px; font-weight: 900; color: rgba(255,255,255,0.7); letter-spacing: 6px; }
+    .table-type-display { font-size: 16px; color: rgba(212,168,77,0.5); margin-top: 6px; letter-spacing: 3px; }
+    .table-session-display { font-size: 14px; color: rgba(255,255,255,0.25); margin-top: 10px; }
+
+    /* ====== Seat Positions (4 seats, oval) ====== */
+    /* S1: top, S2: right, S3: bottom, S4: left */
+    .seat {
+      position: absolute;
+      width: 180px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 5;
+      transition: all 0.4s;
+    }
+    .seat-s1 { top: -70px; left: 50%; transform: translateX(-50%); }
+    .seat-s2 { top: 50%; right: -90px; transform: translateY(-50%); }
+    .seat-s3 { bottom: -70px; left: 50%; transform: translateX(-50%); }
+    .seat-s4 { top: 50%; left: -90px; transform: translateY(-50%); }
+
+    .seat-inner {
+      width: 140px;
+      padding: 14px 12px;
+      border-radius: 14px;
+      border: 2px solid #2a3a2a;
+      background: rgba(15,20,12,0.85);
+      backdrop-filter: blur(8px);
+      transition: all 0.3s;
+    }
+
+    /* states */
+    .seat.free .seat-inner { border-color: #2a322a; opacity: 0.5; }
+    .seat.active .seat-inner {
+      border-color: #3a5a3a;
+      background: rgba(15,30,12,0.9);
+    }
+    .seat.warning .seat-inner {
+      border-color: #5a4a1a;
+      background: rgba(30,25,10,0.9);
+      box-shadow: 0 0 20px rgba(212,168,77,0.15);
+    }
+    .seat.danger .seat-inner {
+      border-color: #5a2a2a;
+      background: rgba(30,15,12,0.9);
+      animation: pulse 0.8s infinite;
+    }
+    .seat.paid .seat-inner {
+      border-color: #4a4a1a;
+      background: rgba(20,20,10,0.85);
+      opacity: 0.7;
+    }
+
+    .seat-num {
+      font-size: 11px;
+      color: #555;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .seat-nick {
+      font-size: 16px;
+      font-weight: 800;
+      color: #e8e2d9;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .seat-time {
+      font-size: 28px;
+      font-weight: 900;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .seat-time.green { color: #5bae6f; }
+    .seat-time.yellow { color: #d4a84d; }
+    .seat-time.red { color: #c97a7a; }
+    .seat-time.gray { color: #444; }
+    .seat-label {
+      font-size: 10px;
+      color: #555;
+      margin-top: 3px;
+      letter-spacing: 1px;
+    }
+    .seat-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .seat-badge.extended { background: rgba(212,168,77,0.15); color: #d4a84d; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    /* ====== Bottom Bar ====== */
+    .bottombar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 12px 0 28px;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #2a2624;
+      transition: all 0.3s;
+    }
+    .dot.current {
+      background: #d4a84d;
+      box-shadow: 0 0 10px rgba(212,168,77,0.4);
+    }
+    .dot.occupied { background: #5bae6f; }
+    .dot.urgent { background: #c97a7a; }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-left: 40px;
+      font-size: 12px;
+      color: #555;
+    }
+    .legend .l-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .legend .l-dot.free { background: #333; }
+    .legend .l-dot.active { background: #5bae6f; }
+    .legend .l-dot.warn { background: #d4a84d; }
+    .legend .l-dot.danger { background: #c97a7a; }
+
+    /* ====== Empty State ====== */
+    .empty-state {
+      text-align: center;
+      color: #333;
+    }
+    .empty-state .e-icon { font-size: 80px; margin-bottom: 20px; }
+    .empty-state .e-text { font-size: 28px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo">桌面实时状态</div>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+
+  <div class="main" id="main">
+    <div class="empty-state">
+      <div class="e-icon">🃏</div>
+      <div class="e-text">加载中...</div>
+    </div>
+  </div>
+
+  <div class="bottombar" id="dots"></div>
+
+  <script>
+    var API = "http://127.0.0.1:48181/api";
+    var data = null;
+    var currentIndex = 0;
+    var autoRotateTimer = null;
+
+    function updateClock() {
+      var now = new Date();
+      document.getElementById("clock").textContent =
+        ("0" + now.getHours()).slice(-2) + ":" +
+        ("0" + now.getMinutes()).slice(-2) + ":" +
+        ("0" + now.getSeconds()).slice(-2);
+    }
+
+    function padTime(seconds) {
+      if (seconds <= 0) return "0:00";
+      var h = Math.floor(seconds / 3600);
+      var m = Math.floor((seconds % 3600) / 60);
+      if (h > 0) return h + ":" + ("0" + m).slice(-2);
+      return m + ":" + ("0" + (seconds % 60)).slice(-2);
+    }
+
+    function seatState(remaining, duration) {
+      if (duration <= 0) return "free";
+      var pct = remaining / duration;
+      if (remaining <= 0) return "free";  // expired
+      if (pct < 0.15) return "danger";
+      if (pct < 0.4) return "warning";
+      return "active";
+    }
+
+    function timeColor(state) {
+      return { active: "green", warning: "yellow", danger: "red", free: "gray", paid: "gray" }[state] || "gray";
+    }
+
+    async function fetchData() {
+      try {
+        var resp = await fetch(API + "/admin/tables/timer-board");
+        var body = await resp.json();
+        if (body.code === 0 && body.data && body.data.tables) {
+          data = body.data.tables.filter(function (t) {
+            return t.seats > 0;
+          });
+          if (currentIndex >= data.length) currentIndex = 0;
+        }
+      } catch (e) {
+        console.warn("fetch:", e.message);
+      }
+    }
+
+    function renderTable(table) {
+      var typeLabel = table.tableType === "poker" ? "竞技桌" : table.tableType === "ox" ? "牛牛" : "散台";
+      var html = '<div class="poker-table">';
+
+      // Center
+      html += '<div class="table-center">';
+      html += '<div class="table-name-display">' + table.name + '</div>';
+      html += '<div class="table-type-display">' + typeLabel + '</div>';
+      html += '<div class="table-session-display">四人桌</div>';
+      html += '</div>';
+
+      // Seats
+      var positions = ["seat-s1", "seat-s2", "seat-s3", "seat-s4"];
+      var seats = table.seatsInfo || [];
+      seats.forEach(function (s, i) {
+        var pos = positions[i] || "";
+        var state = s.status === "free" ? "free" : (s.status === "paid" ? "paid" : seatState(s.remainingSeconds, s.durationMinutes));
+        var color = timeColor(state);
+
+        html += '<div class="seat ' + state + " " + pos + '">';
+        html += '<div class="seat-inner">';
+        html += '<div class="seat-num">S' + s.seatNo + '</div>';
+
+        if (s.status === "free") {
+          html += '<div class="seat-nick" style="color:#555">空闲</div>';
+          html += '<div class="seat-time gray">--:--</div>';
+        } else if (s.status === "paid") {
+          html += '<div class="seat-nick" style="color:#888">' + (s.nickname || "已预定") + '</div>';
+          html += '<div class="seat-time gray">待入场</div>';
+        } else {
+          html += '<div class="seat-nick">' + (s.nickname || "玩家") + '</div>';
+          html += '<div class="seat-time ' + color + '">' + padTime(s.remainingSeconds) + '</div>';
+          if (s.extended) {
+            html += '<span class="seat-badge extended">+30</span>';
+          }
+        }
+        html += '<div class="seat-label">' +
+          (state === "free" ? "空闲" : state === "paid" ? "已预定" : state === "danger" ? "即将结束" : state === "warning" ? "剩余不多" : "进行中") +
+          '</div>';
+        html += '</div></div>';
+      });
+
+      html += '</div>';
+      return html;
+    }
+
+    function renderDots() {
+      if (!data || !data.length) return "";
+      var html = "";
+      data.forEach(function (t, i) {
+        var hasUrgent = (t.seatsInfo || []).some(function (s) {
+          return s.status === "checked" && seatState(s.remainingSeconds, s.durationMinutes) === "danger";
+        });
+        var hasOccupied = (t.seatsInfo || []).some(function (s) { return s.status !== "free"; });
+        var cls = "dot";
+        if (i === currentIndex) cls += " current";
+        if (hasUrgent) cls += " urgent";
+        else if (hasOccupied) cls += " occupied";
+        html += '<div class="' + cls + '" data-index="' + i + '" onclick="goTo(' + i + ')" title="' + t.name + '"></div>';
+      });
+      // legend
+      html += '<div class="legend">';
+      html += '<div class="l-dot free"></div><span>空闲</span>';
+      html += '<div class="l-dot active"></div><span>进行中</span>';
+      html += '<div class="l-dot warn"></div><span>即将结束</span>';
+      html += '<div class="l-dot danger"></div><span>需关注</span>';
+      html += '</div>';
+      return html;
+    }
+
+    function render() {
+      var main = document.getElementById("main");
+      if (!data || !data.length) {
+        main.innerHTML = '<div class="empty-state"><div class="e-icon">🃏</div><div class="e-text">暂无桌台数据</div></div>';
+        document.getElementById("dots").innerHTML = "";
+        return;
+      }
+      if (currentIndex >= data.length) currentIndex = 0;
+      main.innerHTML = renderTable(data[currentIndex]);
+      document.getElementById("dots").innerHTML = renderDots();
+    }
+
+    function goTo(index) {
+      if (!data || index < 0 || index >= data.length) return;
+      currentIndex = index;
+      render();
+      resetAutoRotate();
+    }
+
+    function nextTable() {
+      if (!data || !data.length) return;
+      currentIndex = (currentIndex + 1) % data.length;
+      render();
+    }
+
+    function prevTable() {
+      if (!data || !data.length) return;
+      currentIndex = (currentIndex - 1 + data.length) % data.length;
+      render();
+    }
+
+    function resetAutoRotate() {
+      if (autoRotateTimer) clearInterval(autoRotateTimer);
+      autoRotateTimer = setInterval(nextTable, 15000);
+    }
+
+    async function loop() {
+      await fetchData();
+      render();
+    }
+
+    // keyboard
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") nextTable();
+      if (e.key === "ArrowLeft") prevTable();
+    });
+
+    setInterval(updateClock, 1000);
+    setInterval(loop, 5000);
+    updateClock();
+    loop();
+    resetAutoRotate();
+  </script>
+</body>
+</html>

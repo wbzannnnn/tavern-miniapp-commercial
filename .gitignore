@@ -1,0 +1,41 @@
+﻿node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+logs/
+*.log
+coverage/
+
+# JVM / IDE
+target/
+.idea/
+.vscode/
+*.iml
+__pycache__/
+*.pyc
+
+# Local state, certificates and WeChat developer settings
+/server/data/
+/server/uploads/
+*.db
+*.pem
+*.p12
+*.pfx
+*.key
+application-local.*
+project.private.config.json
+project.config.json
+miniprogram_npm/
+
+# Local reference checkout, design drafts and private business material
+/third_party/
+/新建文件夹/
+/商业合作方案.docx
+/docs/商业合作方案.md
+/docs/酒吧游戏化营销方案.md
+/scripts/gen_doc.py
+progress.md

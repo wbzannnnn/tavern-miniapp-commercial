@@ -20,7 +20,7 @@
   function bindRipple() {
     document.addEventListener("pointerdown", function (e) {
       var btn = e.target.closest(".btn, .filter, .nav-cart, .icon-btn, .qty button, .chip, .session-item, .tab");
-      if (!btn) return;
+      if (!btn || btn.disabled || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       var rect = btn.getBoundingClientRect();
       var size = Math.max(rect.width, rect.height);
       var span = document.createElement("span");
@@ -52,13 +52,13 @@
     var badge = $("#apiBadge");
     var footer = $("#footerApi");
     if (badge) {
-      badge.textContent = online ? "已连接后端" : "本地演示数据";
+      badge.textContent = online ? "酒单已更新" : "暂离线 · 仅供浏览";
       badge.style.color = online ? "var(--gold)" : "var(--muted)";
     }
     if (footer) {
       footer.textContent = online
-        ? "API · " + (API.apiState.lastSync ? new Date(API.apiState.lastSync).toLocaleTimeString() : "")
-        : "API 离线 · 使用本地数据";
+        ? "酒单更新于 " + (API.apiState.lastSync ? new Date(API.apiState.lastSync).toLocaleTimeString() : "")
+        : "暂时无法连接门店";
     }
   }
 
@@ -126,7 +126,9 @@
   }
 
   function addToCart(product, btn) {
-    if (!product) return;
+    if (!product || state.submitting) return;
+    if (String(product.id).startsWith("preview-")) { toast("暂时无法连接门店，请刷新酒单后再下单"); return; }
+    if (product.stock <= (state.cart[String(product.id)]?.qty || 0)) { toast("库存不足，请选择其他酒饮"); return; }
     var key = String(product.id);
     if (!state.cart[key]) state.cart[key] = { product: product, qty: 0 };
     state.cart[key].qty += 1;
@@ -145,7 +147,8 @@
 
   function changeQty(id, delta) {
     var item = state.cart[id];
-    if (!item) return;
+    if (!item || state.submitting) return;
+    if (delta > 0 && item.qty >= item.product.stock) { toast("已达到可选数量"); return; }
     item.qty += delta;
     if (item.qty <= 0) delete state.cart[id];
     syncCartUI();
@@ -356,6 +359,7 @@
   }
 
   function loadOrders() {
+    $("#orderList").innerHTML = '<div class="cart-empty" role="status">正在查询订单…</div>';
     return API.listOrders().then(function (orders) {
       var box = $("#orderList");
       if (!box) return;
@@ -365,7 +369,7 @@
         box.innerHTML = orders.map(function (o) {
           var items = (o.items || []).map(function (i) { return i.name + "×" + i.quantity; }).join("、");
           return (
-            '<article class="order-card">' +
+            '<article class="order-card" data-order-id="' + o.id + '">' +
             '<div class="order-top"><div>' +
             '<div class="order-no">' + o.orderNo + "</div>" +
             '<div class="order-time">' + formatTime(o.createdAt) + "</div></div>" +
@@ -374,11 +378,22 @@
             '<div class="order-foot"><span>' +
             (o.tableNo ? "桌台 " + o.tableNo : "到店自取") +
             (o.contactName ? " · " + o.contactName : "") +
-            "</span><strong>" + money(o.payPrice || o.totalPrice) + "</strong></div></article>"
+            " · 点击查看详情</span><strong>" + money(o.payPrice || o.totalPrice) + "</strong></div>" +
+            '<div class="order-detail" id="order-detail-' + o.id + '" hidden>' +
+            (o.items || []).map(function (i) {
+              return '<div class="order-detail-row"><span>' + i.name + " × " + i.quantity + "</span><span>" + money(i.price * i.quantity) + "</span></div>";
+            }).join("") +
+            (o.remark ? '<div class="order-detail-row"><span>备注</span><span>' + o.remark + "</span></div>" : "") +
+            (o.phone ? '<div class="order-detail-row"><span>电话</span><span>' + o.phone + "</span></div>" : "") +
+            "</div></article>"
           );
         }).join("");
       }
       setApiBadge();
+      return true;
+    }).catch(function (error) {
+      $("#orderList").textContent = error.message || "暂时无法获取订单，请点击刷新重试。";
+      return false;
     });
   }
 
@@ -409,7 +424,7 @@
         }).join("");
       }
       setApiBadge();
-    });
+    }).catch(function() { $("#myReservations").textContent = "预约暂时无法读取，请稍后重试"; });
   }
 
   function initAgeGate() {
@@ -444,14 +459,14 @@
 
     $("#topNav").addEventListener("click", function (e) {
       var a = e.target.closest("[data-view]");
-      if (a) switchView(a.dataset.view);
+      if (a) { e.preventDefault(); location.hash = a.dataset.view; }
     });
     $("#tabbar").addEventListener("click", function (e) {
       var a = e.target.closest("[data-view]");
       if (!a) return;
       e.preventDefault();
       location.hash = a.dataset.view;
-      switchView(a.dataset.view);
+
     });
 
     $("#filters").addEventListener("click", function (e) {
@@ -497,6 +512,7 @@
 
     $("#checkoutForm").addEventListener("submit", function (e) {
       e.preventDefault();
+      if (state.submitting) return;
       if (!cartCount()) {
         toast("请先选酒");
         return;
@@ -515,14 +531,30 @@
       };
       var prev = API.getProfile() || {};
       API.saveProfile(Object.assign({}, prev, { nickname: payload.contactName, phone: payload.phone }));
+      state.submitting = true;
+      var submit = e.target.querySelector('[type="submit"]');
+      submit.disabled = true;
+      submit.classList.add("is-loading");
+      submit.textContent = "正在提交订单";
+      $("#checkoutError").textContent = "";
       API.createOrder(payload).then(function (result) {
         if (result.ok) {
           state.cart = {};
           syncCartUI();
           closeDrawer();
-          toast(result.remote ? "下单成功 · " + result.order.orderNo : "已记录 · " + result.order.orderNo);
+          toast("下单成功 · " + result.order.orderNo);
+          loadCatalog();
           location.hash = "orders";
+          if (state.view === "orders") loadOrders();
         }
+      }).catch(function (error) {
+        $("#checkoutError").textContent = error.message === "Failed to fetch" ? "暂时无法连接门店，选酒已保留，请稍后重试。" : error.message;
+        toast("订单未确认，请查看提示");
+      }).finally(function () {
+        state.submitting = false;
+        submit.disabled = false;
+        submit.classList.remove("is-loading");
+        submit.textContent = "确认下单";
       });
     });
 
@@ -562,16 +594,27 @@
       };
       var prev = API.getProfile() || {};
       API.saveProfile(Object.assign({}, prev, { nickname: payload.nickname, phone: payload.phone }));
+      var button = e.target.querySelector("[type=submit]");
+      if (button.disabled) return;
+      button.disabled = true; button.classList.add("is-loading");
       API.createReservation(payload).then(function (result) {
         if (result.ok) {
-          toast(result.remote ? "预约成功" : "预约已记录（本地）");
+          toast("预约成功");
           location.hash = "profile";
         }
-      });
+      }).catch(function(error) { toast(error.message || "预约失败，请重试"); }).finally(function() { button.disabled = false; button.classList.remove("is-loading"); });
     });
 
     $("#refreshOrders").addEventListener("click", function () {
-      loadOrders().then(function () { toast("已刷新"); });
+      var btn = this; btn.disabled = true; btn.classList.add("is-loading");
+      loadOrders().then(function (ok) { if (ok) toast("已刷新"); }).finally(function () { btn.disabled = false; btn.classList.remove("is-loading"); });
+    });
+
+    $("#orderList").addEventListener("click", function (e) {
+      var card = e.target.closest(".order-card[data-order-id]");
+      if (!card) return;
+      var detail = card.querySelector(".order-detail");
+      if (detail) detail.hidden = !detail.hidden;
     });
 
     $("#profileForm").addEventListener("submit", function (e) {

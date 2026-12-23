@@ -1,0 +1,122 @@
+/* ===== Profile Card ===== */
+.profile-card {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  margin-top: 32rpx;
+  padding: 36rpx 28rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #eeece5;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 50%;
+  border: 1rpx solid rgba(212, 168, 77, 0.55);
+  background: transparent;
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 40rpx;
+  letter-spacing: 0;
+}
+
+.profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  color: #252820;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 34rpx;
+  letter-spacing: 2rpx;
+}
+
+.desc {
+  margin-top: 10rpx;
+  color: #76786d;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.login-btn {
+  min-width: 160rpx;
+  min-height: 60rpx;
+  padding: 0 18rpx;
+  border: 1rpx solid #746449;
+  border-radius: 0;
+  background: transparent;
+  color: #746449;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+  line-height: 60rpx;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.login-btn:active {
+  transform: scale(0.96);
+  background: #746449;
+  color: #fffefa;
+}
+
+.login-btn.secondary {
+  border-color: #d4d2c8;
+  background: transparent;
+  color: #76786d;
+}
+
+.login-btn.secondary:active {
+  background: transparent;
+  color: #76786d;
+  border-color: #76786d;
+}
+
+/* ===== Menu List ===== */
+.menu-list {
+  margin-top: 36rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+  overflow: hidden;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 100rpx;
+  padding: 0 28rpx;
+  border-bottom: 1rpx solid #deddd4;
+  color: #55584e;
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+}
+
+.menu-item:last-child {
+  border-bottom: 0;
+}
+
+.menu-item:active {
+  background: #eeece5;
+}
+
+.arrow {
+  color: #6b6258;
+  font-size: 32rpx;
+}
+
+.menu-item.contact {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.page{padding-top:36rpx}.title,.head-title{color:#252820}.cover,.cover-ph{background:#eeece5;color:#746449}.bottom{background:#fffefa}.submit-btn{background:#252820;color:#fffefa}

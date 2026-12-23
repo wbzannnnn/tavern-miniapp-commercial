@@ -1,0 +1,40 @@
+<view class="page">
+  <view wx:if="{{cart.length === 0}}" class="empty">
+    <view>购物车还是空的</view>
+    <button class="btn btn-gold empty-btn" bindtap="goMenu">去点单</button>
+  </view>
+
+  <view wx:else>
+    <view class="cart-list">
+      <view wx:for="{{cart}}" wx:key="id" class="cart-item">
+        <view class="thumb">
+          <image wx:if="{{item.image}}" class="thumb-img" src="{{item.image}}" mode="aspectFill" />
+          <text wx:else class="thumb-ph">{{item.en || item.name}}</text>
+        </view>
+        <view class="cart-content">
+          <text wx:if="{{item.en}}" class="cart-en">{{item.en}}</text>
+          <view class="cart-name">{{item.name}}</view>
+          <view class="cart-price">¥{{item.price}}</view>
+        </view>
+        <view class="quantity">
+          <view class="stepper" data-id="{{item.id}}" data-quantity="{{item.quantity - 1}}" bindtap="changeQuantity">−</view>
+          <text class="qty-num">{{item.quantity}}</text>
+          <view class="stepper" data-id="{{item.id}}" data-quantity="{{item.quantity + 1}}" bindtap="changeQuantity">+</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="summary card">
+      <view class="summary-row">
+        <text>商品件数</text>
+        <text>{{cartCount}} 件</text>
+      </view>
+      <view class="summary-row">
+        <text>应付金额</text>
+        <text class="price">¥{{cartTotal}}</text>
+      </view>
+    </view>
+
+    <button class="btn btn-gold submit" bindtap="goCheckout">去结算</button>
+  </view>
+</view>

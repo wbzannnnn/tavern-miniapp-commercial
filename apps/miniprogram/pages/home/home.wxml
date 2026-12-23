@@ -1,0 +1,71 @@
+<view class="page">
+  <age-gate />
+
+  <view class="hero">
+    <view class="eyebrow">OPEN 18:00 — 02:00</view>
+    <view class="hero-title"><view>把夜晚，</view><view>留给一杯好酒。</view></view>
+    <view class="subtitle"><view>从第一口微醺，到最后一段闲谈。</view><view>经典配方，吧台现调，慢慢享用。</view></view>
+    <view wx:if="{{tableNo}}" class="table-pill">桌台 {{tableNo}}</view>
+    <view class="hero-actions">
+      <button class="btn btn-gold" hover-class="press-feedback" bindtap="goMenu">浏览酒单</button>
+      <button class="btn btn-ghost" hover-class="press-feedback" bindtap="goReservation">预约座位</button>
+    </view>
+    <view class="hero-visual">
+      <image class="hero-image" src="/assets/cocktails/negroni.jpg" mode="aspectFill" />
+      <view class="hero-caption"><text>01 / THE CLASSICS</text><text>Negroni · 内格罗尼</text></view>
+    </view>
+  </view>
+
+  <view class="quick-grid">
+    <view class="quick-item {{btnPressed === 'scan' ? 'is-pressed' : ''}}" bindtouchstart="onBtnPress" bindtouchend="onBtnRelease" bindtouchcancel="onBtnRelease" data-key="scan" bindtap="scanTable">
+      <view class="quick-ring">扫</view>
+      <text>扫码点单</text>
+    </view>
+    <view class="quick-item {{btnPressed === 'wine' ? 'is-pressed' : ''}}" bindtouchstart="onBtnPress" bindtouchend="onBtnRelease" bindtouchcancel="onBtnRelease" data-key="wine" bindtap="goMenu">
+      <view class="quick-ring">酒</view>
+      <text>酒水菜单</text>
+    </view>
+    <view class="quick-item {{btnPressed === 'seat' ? 'is-pressed' : ''}}" bindtouchstart="onBtnPress" bindtouchend="onBtnRelease" bindtouchcancel="onBtnRelease" data-key="seat" bindtap="goReservation">
+      <view class="quick-ring">座</view>
+      <text>座位预约</text>
+    </view>
+    <view class="quick-item {{btnPressed === 'show' ? 'is-pressed' : ''}}" bindtouchstart="onBtnPress" bindtouchend="onBtnRelease" bindtouchcancel="onBtnRelease" data-key="show" bindtap="goActivities">
+      <view class="quick-ring">演</view>
+      <text>活动套餐</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">
+      <text class="section-main">今夜推荐</text>
+      <text class="more" bindtap="goMenu">全部 ›</text>
+    </view>
+    <view class="product-list">
+      <product-card
+        wx:for="{{featuredProducts}}"
+        wx:key="id"
+        product="{{item}}" index="{{index}}"
+        bind:open="openProduct"
+        bind:add="addToCart"
+      />
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-title">
+      <text class="section-main">近期活动</text>
+      <text class="more" bindtap="goActivities">更多 ›</text>
+    </view>
+    <view wx:if="{{!activities.length}}" class="help-note">下一场相聚正在筹备，敬请期待。</view><view class="activity-list">
+      <view wx:for="{{activities}}" wx:key="id" class="activity-card" data-id="{{item.id}}" bindtap="openActivity">
+        <view class="activity-info">
+          <view class="activity-title">{{item.title}}</view>
+          <view class="activity-desc">{{item.date}}</view>
+        </view>
+        <view class="activity-price">¥{{item.price}}</view>
+      </view>
+    </view>
+  </view>
+
+  <cart-bar count="{{cartCount}}" total="{{cartTotal}}" />
+</view>

@@ -1,0 +1,194 @@
+/* ===== Design Tokens ===== */
+/* bg: #f5f3ee  surface: #fffefa  card: #eeece5  gold: #746449  red: #b5443a  muted: #76786d */
+
+page {
+  min-height: 100%;
+  background: #f5f3ee;
+  color: #252820;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+}
+
+view, text, button, input, textarea {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  line-height: 1.4;
+}
+
+button::after { border: 0; }
+
+.btn.is-pressed {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+/* ===== Layout ===== */
+.page {
+  min-height: 100vh;
+  padding: 0 28rpx 160rpx;
+}
+
+.page-top {
+  padding-top: 32rpx;
+}
+
+.section {
+  margin-top: 36rpx;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+  color: #252820;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 32rpx;
+  letter-spacing: 3rpx;
+}
+
+.section-title .more {
+  color: #746449;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+}
+
+.muted { color: #76786d; }
+
+/* ===== Cards ===== */
+.card {
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+}
+
+.card-dark {
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #eeece5;
+}
+
+/* ===== Buttons ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 84rpx;
+  padding: 0 32rpx;
+  border-radius: 0;
+  border: 1rpx solid transparent;
+  font-size: 26rpx;
+  letter-spacing: 3rpx;
+  transition: transform 0.15s ease, opacity 0.15s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background: #b5443a;
+  color: #252820;
+}
+
+.btn-gold {
+  background: #746449;
+  color: #fffefa;
+  font-weight: 600;
+}
+
+.btn-gold:active {
+  opacity: 0.9;
+}
+
+.btn-ghost {
+  border: 1rpx solid #d4d2c8;
+  background: transparent;
+  color: #55584e;
+}
+
+.btn-sm {
+  min-height: 60rpx;
+  padding: 0 20rpx;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+}
+
+/* ===== Form ===== */
+.field {
+  margin-top: 24rpx;
+}
+
+.label {
+  margin-bottom: 12rpx;
+  color: #76786d;
+  font-size: 26rpx;
+}
+
+.input, .textarea {
+  min-height: 84rpx;
+  padding: 20rpx 24rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 8rpx;
+  background: #f5f3ee;
+  color: #252820;
+  font-size: 28rpx;
+}
+
+.textarea {
+  height: 160rpx;
+}
+
+.input:focus, .textarea:focus {
+  border-color: #746449;
+}
+
+/* ===== States ===== */
+.empty {
+  padding: 100rpx 24rpx;
+  text-align: center;
+  color: #6b6258;
+  font-size: 28rpx;
+}
+
+.loading {
+  padding: 60rpx 24rpx;
+  text-align: center;
+  color: #76786d;
+  font-size: 26rpx;
+}
+
+/* ===== Badge (inline status tag) ===== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40rpx;
+  padding: 0 12rpx;
+  border: 1rpx solid transparent;
+  border-radius: 2rpx;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+}
+
+.badge-pending  { border-color: rgba(212, 168, 77, 0.45); color: #746449; background: transparent; }
+.badge-active   { border-color: rgba(91, 174, 111, 0.45); color: #5bae6f; background: transparent; }
+.badge-done     { border-color: rgba(123, 147, 212, 0.45); color: #7b93d4; background: transparent; }
+.badge-cancel   { border-color: rgba(201, 122, 122, 0.45); color: #c97a7a; background: transparent; }
+
+/* Shared editorial theme and touch feedback */
+.page{padding-left:36rpx;padding-right:36rpx}
+.btn-gold,.btn-primary{background:#252820;color:#fffefa;font-weight:400;border-radius:6rpx}
+.btn-ghost{color:#252820;border-color:#d4d2c8;border-radius:6rpx}
+button[disabled]{opacity:.5}.input,.textarea{background:#fffefa;border-radius:6rpx}
+.section{margin-top:48rpx}.section-title{font-size:38rpx;letter-spacing:2rpx}
+.press-feedback{transform:scale(.97);opacity:.8}
+@media(prefers-reduced-motion:reduce){.btn,.page{animation:none;transition:none}}
+
+.page{padding-top:36rpx}.page-eyebrow{font-size:19rpx;letter-spacing:4rpx;color:#76786d;margin-bottom:14rpx}.page-heading{font-family:Georgia,"Songti SC",serif;font-size:48rpx;color:#252820;letter-spacing:2rpx}.page-description{font-size:25rpx;color:#76786d;line-height:1.8;margin:16rpx 0 32rpx}.state-panel{padding:60rpx 28rpx;background:#eeece5;border-radius:8rpx;text-align:center;color:#55584e;line-height:1.8}.state-panel .btn{margin-top:28rpx}.state-title{font-family:Georgia,"Songti SC",serif;font-size:34rpx;color:#252820;margin-bottom:14rpx}.state-note{font-size:24rpx;color:#76786d}.page-actions{display:flex;gap:20rpx;margin-top:28rpx}.page-actions .btn{flex:1}.profile-card,.member-card{background:#eeece5}.profile-card{flex-wrap:wrap}.profile-card .name,.member-card .level{color:#252820}.profile-card .login-btn{border-radius:6rpx}.order-id{word-break:break-all}.record-panel{padding:28rpx;margin:20rpx 0;background:#fffefa;border:1rpx solid #deddd4;border-radius:6rpx}.record-line{display:flex;justify-content:space-between;gap:24rpx;margin:16rpx 0;font-size:25rpx;color:#55584e}.record-line text:last-child{text-align:right}.record-status{color:#746449;font-size:23rpx}.help-note{padding:24rpx 0;color:#76786d;font-size:23rpx;line-height:1.8}

@@ -1,0 +1,112 @@
+.member-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  min-height: 200rpx;
+  margin-top: 32rpx;
+  padding: 32rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #eeece5;
+  color: #252820;
+}
+
+.level {
+  color: #252820;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 38rpx;
+  letter-spacing: 3rpx;
+}
+
+.desc {
+  margin-top: 14rpx;
+  color: #76786d;
+  font-size: 26rpx;
+  line-height: 1.55;
+}
+
+.points {
+  min-width: 150rpx;
+  text-align: right;
+}
+
+.points-num {
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 52rpx;
+  letter-spacing: 1rpx;
+}
+
+.points-label {
+  color: #76786d;
+  font-size: 22rpx;
+  letter-spacing: 2rpx;
+}
+
+.benefit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14rpx;
+}
+
+.benefit-card {
+  min-height: 148rpx;
+  padding: 22rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+}
+
+.benefit-title {
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 28rpx;
+  letter-spacing: 2rpx;
+}
+
+.benefit-desc {
+  margin-top: 12rpx;
+  color: #76786d;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.record-list {
+  padding: 8rpx 24rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+}
+
+.record-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 0;
+  border-bottom: 1rpx solid #deddd4;
+}
+
+.record-row:last-child {
+  border-bottom: 0;
+}
+
+.record-title {
+  color: #252820;
+  font-size: 28rpx;
+}
+
+.record-time {
+  margin-top: 8rpx;
+  color: #6b6258;
+  font-size: 22rpx;
+}
+
+.record-points {
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 30rpx;
+  letter-spacing: 1rpx;
+}
+
+.page{padding-top:36rpx}.title,.head-title{color:#252820}.cover,.cover-ph{background:#eeece5;color:#746449}.bottom{background:#fffefa}.submit-btn{background:#252820;color:#fffefa}

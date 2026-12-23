@@ -1,0 +1,84 @@
+.title {
+  margin-top: 32rpx;
+  color: #252820;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 44rpx;
+  letter-spacing: 3rpx;
+}
+
+.coupon-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 28rpx;
+}
+
+.coupon-card {
+  display: flex;
+  align-items: center;
+  min-height: 164rpx;
+  padding: 24rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.coupon-card:active {
+  transform: scale(0.99);
+  border-color: rgba(212, 168, 77, 0.5);
+}
+
+.amount {
+  width: 140rpx;
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 52rpx;
+  letter-spacing: 1rpx;
+}
+
+.symbol {
+  font-size: 28rpx;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  color: #252820;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 30rpx;
+  letter-spacing: 2rpx;
+}
+
+.rule,
+.expire {
+  margin-top: 8rpx;
+  color: #76786d;
+  font-size: 24rpx;
+}
+
+.use-btn {
+  width: 112rpx;
+  height: 56rpx;
+  border: 1rpx solid #746449;
+  border-radius: 0;
+  background: transparent;
+  color: #746449;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+  line-height: 56rpx;
+  transition: transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.use-btn:active {
+  transform: scale(0.94);
+  background: #746449;
+  color: #fffefa;
+}
+
+.page{padding-top:36rpx}.title,.head-title{color:#252820}.cover,.cover-ph{background:#eeece5;color:#746449}.bottom{background:#fffefa}.submit-btn{background:#252820;color:#fffefa}
+
+.coupon-tabs{display:flex;gap:32rpx;border-bottom:1rpx solid #deddd4;margin:24rpx 0 36rpx}.coupon-tab{flex:1;color:#76786d;font-size:26rpx;padding:20rpx 0;border-bottom:3rpx solid transparent}.coupon-tab.active{color:#252820;border-bottom-color:#252820}

@@ -1,0 +1,55 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/menu/menu",
+    "pages/product-detail/product-detail",
+    "pages/cart/cart",
+    "pages/checkout/checkout",
+    "pages/reservation/reservation",
+    "pages/activities/activities",
+    "pages/activity-detail/activity-detail",
+    "pages/orders/orders",
+    "pages/order-detail/order-detail",
+    "pages/coupons/coupons",
+    "pages/member/member",
+    "pages/profile/profile",
+    "pages/my-reservations/my-reservations"
+  ],
+  "window": {
+    "navigationBarTitleText": "暮色酒馆",
+    "navigationBarBackgroundColor": "#f5f3ee",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f3ee",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#76786d",
+    "selectedColor": "#252820",
+    "backgroundColor": "#f5f3ee",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/menu/menu",
+        "text": "菜单"
+      },
+      {
+        "pagePath": "pages/reservation/reservation",
+        "text": "预约"
+      },
+      {
+        "pagePath": "pages/orders/orders",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents"
+}

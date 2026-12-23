@@ -1,0 +1,44 @@
+<view class="page" wx:if="{{product}}">
+  <view class="hero-media">
+    <image wx:if="{{product.image}}" class="hero-img" src="{{product.image}}" mode="aspectFill" />
+    <view wx:else class="hero-ph">{{product.en || product.name}}</view>
+    <view wx:if="{{product.alcohol}}" class="hero-abv">{{product.alcohol}}</view>
+  </view>
+
+  <view class="detail-body">
+    <text wx:if="{{product.en}}" class="en">{{product.en}}</text>
+    <view class="name">{{product.name}}</view>
+    <view class="desc">{{product.description}}</view>
+
+    <view class="meta">
+      <view class="meta-row">
+        <text>品类</text>
+        <text>{{product.categoryName}}</text>
+      </view>
+      <view class="meta-row">
+        <text>酒精度</text>
+        <text>{{product.alcohol || '—'}}</text>
+      </view>
+      <view class="meta-row">
+        <text>库存</text>
+        <text>{{product.stock}}</text>
+      </view>
+    </view>
+
+    <view class="tags" wx:if="{{product.tags && product.tags.length}}">
+      <text wx:for="{{product.tags}}" wx:key="*this" class="tag">{{item}}</text>
+    </view>
+
+    <view class="bottom-bar">
+      <view class="price">¥{{totalPrice}}</view>
+      <view class="qty">
+        <view class="qty-btn" bindtap="decrease">−</view>
+        <text class="qty-num">{{quantity}}</text>
+        <view class="qty-btn" bindtap="increase">+</view>
+      </view>
+      <button class="btn btn-gold {{added ? 'is-added' : ''}}" disabled="{{product.preview || product.stock <= 0}}" bindtap="addToCart">{{product.preview ? '仅供浏览' : product.stock <= 0 ? '暂时售罄' : added ? '已加入' : '加入选酒'}}</button>
+    </view>
+  </view>
+</view>
+
+<view wx:else class="page"><view class="state-panel"><view class="state-title">{{loading ? "正在加载酒饮…" : "这款酒饮暂未供应"}}</view><button wx:if="{{!loading}}" class="btn btn-ghost" bindtap="goMenu">返回酒单</button></view></view>

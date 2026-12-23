@@ -1,0 +1,70 @@
+<view class="page">
+  <!-- Step 1: 选桌台 -->
+  <view wx:if="{{step === 'tables'}}">
+    <view class="head-title">预定桌台</view>
+    <view class="head-desc">选择桌台与时段，留住今晚的位置</view>
+    <view wx:if="{{loadError}}" class="state-panel">{{loadError}}<button class="btn btn-ghost" bindtap="loadTables">重新加载</button></view><view wx:elif="{{!tables.length}}" class="empty">暂无开放桌台</view>
+    <view class="table-list">
+      <view wx:for="{{tables}}" wx:key="tableNo" class="tbl-card card-dark" data-table-no="{{item.tableNo}}" bindtap="selectTable">
+        <view class="tbl-head">
+          <text class="tbl-name">{{item.name}}</text>
+          <text class="tbl-type-tag">{{item.tableType === 'poker' ? '竞技桌' : '散台'}}</text>
+        </view>
+        <view class="tbl-meta">{{item.seats}} 座 · {{item.area || '大厅'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Step 2: 选时段 -->
+  <view wx:if="{{step === 'sessions'}}">
+    <view class="back-row" bindtap="backToTables"><text class="back-arrow">‹</text><text>返回</text></view>
+    <view class="head-title">{{activeTable}} · 选择时段</view>
+    <view wx:if="{{sessions.length === 0}}" class="empty">该桌台暂无可约时段</view>
+    <view wx:else class="session-list">
+      <view wx:for="{{sessions}}" wx:key="id" class="sess-card card-dark" data-index="{{index}}" bindtap="selectSession">
+        <view class="sess-time">{{item.startTime}} — {{item.endTime}}</view>
+        <view class="sess-meta">¥{{item.price}} / 人 · {{item.availableSeats}} 座</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Step 3: 选座 + 填信息 -->
+  <view wx:if="{{step === 'form'}}">
+    <view class="back-row" bindtap="backToSessions"><text class="back-arrow">‹</text><text>返回</text></view>
+    <view class="head-title">{{activeTable}} · {{activeSession.startTime}}-{{activeSession.endTime}}</view>
+    <view class="head-desc">¥{{activeSession.price}}/人 · 点击座位选择</view>
+
+    <!-- 桌面俯视图 -->
+    <view class="table-view">
+      <view class="seat-grid">
+        <view wx:for="{{seats}}" wx:key="seatNo"
+              class="seat-box {{item.status === 'taken' ? 'taken' : (selectedSeat === item.seatNo ? 'selected' : 'free')}}"
+              data-seat="{{item.seatNo}}" bindtap="pickSeat">
+          <text wx:if="{{item.status === 'taken'}}" class="seat-name">{{item.nickname}}</text>
+          <text wx:else class="seat-no">S{{item.seatNo}}</text>
+          <text class="seat-tip">{{item.status === 'taken' ? '已占' : (selectedSeat === item.seatNo ? '✓ 已选' : '空闲')}}</text>
+        </view>
+      </view>
+      <view class="legend">
+        <view class="leg-item"><view class="dot free"></view><text>空闲</text></view>
+        <view class="leg-item"><view class="dot selected"></view><text>已选</text></view>
+        <view class="leg-item"><view class="dot taken"></view><text>已占</text></view>
+        <text class="leg-refresh" bindtap="refreshSeats">刷新</text>
+      </view>
+    </view>
+
+    <!-- 填信息 -->
+    <view wx:if="{{selectedSeat > 0}}" class="card-dark form-card">
+      <view class="form-title">S{{selectedSeat}} 号座 · 填写预定信息</view>
+      <view class="field">
+        <view class="label">昵称</view>
+        <input class="input" value="{{nickname}}" placeholder="你的称呼" bindinput="onNicknameInput" />
+      </view>
+      <view class="field">
+        <view class="label">手机号</view>
+        <input class="input" value="{{phone}}" type="number" maxlength="11" placeholder="到店联系电话" bindinput="onPhoneInput" />
+      </view>
+      <button class="btn btn-gold submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">确认预定 · ¥{{activeSession.price}}</button>
+    </view>
+  </view>
+</view>

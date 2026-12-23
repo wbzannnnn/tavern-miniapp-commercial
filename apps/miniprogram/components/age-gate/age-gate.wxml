@@ -1,0 +1,10 @@
+<view wx:if="{{visible}}" class="mask">
+  <view class="panel">
+    <view class="title">成年人确认</view>
+    <view class="body">本小程序包含酒类商品信息和到店消费服务，请确认你已年满 18 周岁。</view>
+    <view class="actions">
+      <button class="btn btn-ghost" bindtap="handleReject">暂不进入</button>
+      <button class="btn btn-primary" bindtap="handleConfirm">我已成年</button>
+    </view>
+  </view>
+</view>

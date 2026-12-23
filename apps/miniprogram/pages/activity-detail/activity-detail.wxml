@@ -1,0 +1,22 @@
+<view class="page" wx:if="{{activity}}">
+  <view class="cover" wx:if="{{!activity.cover}}">{{activity.initial || activity.title}}</view>
+  <image wx:else class="cover-img" src="{{activity.cover}}" mode="aspectFill" />
+  <view class="title">{{activity.title}}</view>
+  <view class="date">{{activity.date}}</view>
+  <view class="desc">{{activity.description}}</view>
+
+  <view class="card notice">
+    <view class="notice-title">购买说明</view>
+    <view class="notice-text">活动名额以商家确认为准，报名方式与到店安排请向门店确认。</view>
+  </view>
+
+  <view class="bottom">
+    <view>
+      <view class="muted">活动价</view>
+      <view class="price">¥{{activity.price}}</view>
+    </view>
+    <button class="btn btn-gold" bindtap="joinActivity">预约到店</button>
+  </view>
+</view>
+
+<view wx:else class="page"><view class="page-eyebrow">HAPPENINGS</view><view class="state-panel"><view class="state-title">{{loading ? "正在加载…" : "活动尚未发布或已结束"}}</view><button wx:if="{{!loading}}" class="btn btn-ghost" bindtap="goActivities">返回活动列表</button></view></view>

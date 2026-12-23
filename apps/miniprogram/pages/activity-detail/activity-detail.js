@@ -1,0 +1,1 @@
+const api=require('../../services/api');Page({data:{activity:null,loading:true},async onLoad(q){try{this.setData({activity:await api.getActivityById(q.id)});}finally{this.setData({loading:false});}},goActivities(){wx.redirectTo({url:'/pages/activities/activities'});},joinActivity(){wx.switchTab({url:'/pages/reservation/reservation'});}});

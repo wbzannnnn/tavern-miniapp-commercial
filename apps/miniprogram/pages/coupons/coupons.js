@@ -1,0 +1,1 @@
+Page({data:{active:'available',tabs:[{key:'available',name:'可使用'},{key:'used',name:'已使用'},{key:'expired',name:'已过期'}]},selectTab(e){this.setData({active:e.currentTarget.dataset.key});},goMenu(){wx.switchTab({url:'/pages/menu/menu'});}});

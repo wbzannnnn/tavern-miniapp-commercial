@@ -1,0 +1,78 @@
+/* ===== Order Detail ===== */
+.header-card {
+  margin-top: 32rpx;
+  padding: 32rpx 28rpx;
+  text-align: center;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+}
+
+.header-card .order-id {
+  color: #76786d;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+  margin-bottom: 14rpx;
+}
+
+.header-card .order-time {
+  margin-top: 14rpx;
+  color: #6b6258;
+  font-size: 22rpx;
+}
+
+/* ===== Lists ===== */
+.list, .info {
+  padding: 0;
+  overflow: hidden;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+}
+
+.item-row, .info-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+  padding: 22rpx 24rpx;
+  border-bottom: 1rpx solid #deddd4;
+  color: #55584e;
+  font-size: 28rpx;
+}
+
+.item-row:last-child, .info-row:last-child { border-bottom: 0; }
+
+.info-row text:first-child {
+  flex-shrink: 0;
+  color: #76786d;
+  font-size: 26rpx;
+}
+
+.info-row text:last-child {
+  text-align: right;
+}
+
+/* ===== Total Card ===== */
+.total-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28rpx;
+  padding: 28rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #eeece5;
+  color: #76786d;
+  font-size: 28rpx;
+}
+
+.price {
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 40rpx;
+  letter-spacing: 1rpx;
+}
+
+.page{padding-top:36rpx}.title,.head-title{color:#252820}.cover,.cover-ph{background:#eeece5;color:#746449}.bottom{background:#fffefa}.submit-btn{background:#252820;color:#fffefa}

@@ -1,0 +1,52 @@
+/* ===== Checkout ===== */
+.block {
+  margin-top: 24rpx;
+  padding: 24rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #deddd4;
+  color: #55584e;
+  font-size: 28rpx;
+}
+
+.order-item:last-child { border-bottom: 0; }
+
+.field:first-child { margin-top: 0; }
+
+/* ===== Fixed Bottom Pay Bar ===== */
+.pay-row {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 28rpx 36rpx;
+  border-top: 1rpx solid #deddd4;
+  background: #1f1d1a;
+  z-index: 50;
+}
+
+.total {
+  margin-top: 6rpx;
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 40rpx;
+  letter-spacing: 1rpx;
+}
+
+.pay-row .btn {
+  min-width: 240rpx;
+}
+
+.submit-error{color:#a13b2f;font-size:25rpx;padding:24rpx 0;line-height:1.7}
+.pay-row{background:#fffefa;padding-bottom:calc(24rpx + env(safe-area-inset-bottom))}.total{color:#252820}

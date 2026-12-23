@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm');
+const context={window:{},location:{protocol:'http:',hostname:'localhost'},AbortSignal,fetch:async()=>{throw new Error('offline')},localStorage:{setItem(){throw new Error('Orders must never be saved as local success');}},setTimeout};
+vm.createContext(context);vm.runInContext(fs.readFileSync(require('path').join(__dirname,'../api.js'),'utf8'),context);
+(async()=>{await assert.rejects(context.window.TavernAPI.createOrder({items:[]}));await assert.rejects(context.window.TavernAPI.listOrders());const preview=await context.window.TavernAPI.getProducts('all');assert(preview.every(p=>String(p.id).startsWith('preview-')));console.log('PASS: Web offline submission rejects, orders do not fall back, preview IDs cannot match real products.');})().catch(e=>{console.error(e);process.exitCode=1;});

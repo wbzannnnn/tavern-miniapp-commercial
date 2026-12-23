@@ -1,0 +1,19 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40rpx;
+  padding: 0 14rpx;
+  border: 1rpx solid transparent;
+  border-radius: 2rpx;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+}
+
+.status-pending   { border-color: rgba(212, 168, 77, 0.45); color: #746449; background: transparent; }
+.status-accepted  { border-color: rgba(91, 174, 111, 0.45); color: #5bae6f; background: transparent; }
+.status-making    { border-color: rgba(123, 147, 212, 0.45); color: #7b93d4; background: transparent; }
+.status-completed { border-color: rgba(155, 143, 212, 0.45); color: #9b8fd4; background: transparent; }
+.status-cancelled { border-color: rgba(138, 110, 110, 0.45); color: #8a6e6e; background: transparent; }
+.status-paid      { border-color: rgba(91, 174, 111, 0.45); color: #5bae6f; background: transparent; }
+.status-unpaid    { border-color: rgba(212, 168, 77, 0.45); color: #746449; background: transparent; }

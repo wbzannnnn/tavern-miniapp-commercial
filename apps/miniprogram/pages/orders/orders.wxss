@@ -1,0 +1,67 @@
+/* ===== Orders ===== */
+.title {
+  margin-top: 32rpx;
+  color: #252820;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 48rpx;
+  letter-spacing: 4rpx;
+}
+
+.order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+  margin-top: 24rpx;
+}
+
+.order-card {
+  padding: 24rpx;
+  border: 1rpx solid #deddd4;
+  border-radius: 4rpx;
+  background: #fffefa;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.order-card:active {
+  transform: scale(0.99);
+  border-color: rgba(212, 168, 77, 0.5);
+  background: #eeece5;
+}
+
+.order-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.order-id {
+  color: #76786d;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 24rpx;
+  letter-spacing: 2rpx;
+}
+
+.order-time {
+  margin-top: 12rpx;
+  color: #6b6258;
+  font-size: 22rpx;
+}
+
+.order-items {
+  margin-top: 16rpx;
+  color: #55584e;
+  font-size: 26rpx;
+  line-height: 1.55;
+}
+
+.order-total {
+  margin-top: 16rpx;
+  color: #746449;
+  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-size: 30rpx;
+  letter-spacing: 1rpx;
+  text-align: right;
+}
+
+.page{padding-top:36rpx}.title,.head-title{color:#252820}.cover,.cover-ph{background:#eeece5;color:#746449}.bottom{background:#fffefa}.submit-btn{background:#252820;color:#fffefa}
